@@ -44,4 +44,41 @@ class ProvisionTenantTest extends TestCase
         $this->assertSame('Acme Ltd', $tenant->getAttribute('name'));
         $this->assertSame('acme.aftermath.test', $tenant->domains()->value('domain'));
     }
+
+    public function test_it_creates_a_tenant_user_when_user_data_is_provided(): void
+    {
+        $provisionTenant = new class extends ProvisionTenant
+        {
+            public array $createdUserData = [];
+
+            protected function createDatabase(Tenant $tenant): void
+            {
+                //
+            }
+
+            protected function migrateDatabase(Tenant $tenant): void
+            {
+                //
+            }
+
+            protected function createUser(Tenant $tenant, array $userData): void
+            {
+                $this->createdUserData = $userData;
+            }
+        };
+
+        $userData = [
+            'name' => 'Acme Tenant User',
+            'email' => 'tenant@acme.aftermath.test',
+            'password' => 'password',
+        ];
+
+        $provisionTenant->handle(
+            domain: 'acme.aftermath.test',
+            data: ['name' => 'Acme Ltd'],
+            userData: $userData,
+        );
+
+        $this->assertSame($userData, $provisionTenant->createdUserData);
+    }
 }
