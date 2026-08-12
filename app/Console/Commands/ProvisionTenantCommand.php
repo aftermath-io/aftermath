@@ -34,9 +34,13 @@ class ProvisionTenantCommand extends Command
         $tenant = $provisionTenant->handle(
             domain: $domain,
             data: $data,
+            userEmail: 'admin@' . $domain,
+            userPassword: 'password'
         );
 
         $this->components->info("Provisioned tenant [{$tenant->getTenantKey()}] for [{$domain}].");
+        $this->components->info("Created user [admin@{$domain}] with password [password].");
+        $this->components->info("You can log in to the tenant at: http://{$domain}/login");
 
         return self::SUCCESS;
     }

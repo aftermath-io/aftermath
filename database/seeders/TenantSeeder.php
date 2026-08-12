@@ -19,6 +19,13 @@ class TenantSeeder extends Seeder
         $tenant = app(ProvisionTenant::class)->handle(
             domain: 'acme.aftermath.test',
             data: ['name' => 'Acme Ltd'],
+            userEmail: 'admin@acme.aftermath.test',
+            userPassword: 'password',
         );
+
+        $this->command->info("Tenant created with ID: {$tenant->getTenantKey()}");
+        $this->command->info("User created with email: admin@acme.aftermath.test");
+        $this->command->info("User password: password");
+        $this->command->info("You can log in to the tenant at: http://acme.aftermath.test/login");
     }
 }

@@ -16,7 +16,7 @@ class ProvisionTenant
      *
      * @param  array<string, mixed>  $data
      */
-    public function handle(string $domain, array $data = []): Tenant
+    public function handle(string $domain, array $data = [], string $userEmail, ?string $userPassword = null): Tenant
     {
         $tenant = Tenant::create($data);
 
@@ -25,6 +25,8 @@ class ProvisionTenant
             $this->migrateDatabase($tenant);
 
             $tenant->createDomain($domain);
+
+            $this->createUser($tenant, $userEmail, $userPassword);
         } catch (\Throwable $exception) {
             $tenant->delete();
 
@@ -42,5 +44,15 @@ class ProvisionTenant
     protected function migrateDatabase(Tenant $tenant): void
     {
         (new MigrateDatabase($tenant))->handle();
+    }
+
+    protected function createUser(Tenant $tenant, string $email, ?string $password = null): void
+    {
+        $tenant->run(function () use ($email, $password) {
+            $user = new \App\Models\User();
+            $user->email = $email;
+            $user->password = bcrypt($password ?? \Illuminate\Support\Str::random(16));
+            $user->save();
+        });
     }
 }
