@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\ProvisionTenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
@@ -46,8 +47,21 @@ class TenantAuthenticationTest extends TestCase
 
     protected function createTenant(): Tenant
     {
-        $tenant = Tenant::create(['name' => 'Acme Ltd']);
-        $tenant->createDomain('acme.aftermath.test');
+        $tenant = (new class extends ProvisionTenant
+        {
+            protected function createDatabase(Tenant $tenant): void
+            {
+                //
+            }
+
+            protected function migrateDatabase(Tenant $tenant): void
+            {
+                //
+            }
+        })->handle(
+            domain: 'acme.aftermath.test',
+            data: ['name' => 'Acme Ltd'],
+        );
 
         tenancy()->initialize($tenant);
 

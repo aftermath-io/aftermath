@@ -36,12 +36,8 @@ Route::middleware([
     Route::post('/logout', [TenantAuthenticatedSessionController::class, 'destroy'])->name('tenant.logout');
 
     Route::get('/dashboard', function () {
-        if (! Auth::check()) {
-            return redirect()->route('tenant.login', absolute: false);
-        }
-
         $tenantName = tenant('name') ?? data_get(tenant('data'), 'name') ?? tenant('id');
 
         return "This is your multi-tenant application. This route is coming from tenant: {$tenantName}";
-    })->name('tenant.dashboard');
+    })->middleware('auth')->name('tenant.dashboard');
 });

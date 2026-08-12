@@ -45,7 +45,10 @@ class ProvisionTenantCommand extends Command
         $this->components->info("Provisioned tenant [{$tenant->getTenantKey()}] for [{$domain}].");
         $this->line("Tenant user name: {$userData['name']}");
         $this->line("Tenant user email: {$userData['email']}");
-        $this->line("Tenant user password: {$userData['password']}");
+
+        if (! $this->hasProvidedUserPassword()) {
+            $this->line("Generated tenant user password: {$userData['password']}");
+        }
 
         return self::SUCCESS;
     }
@@ -64,5 +67,12 @@ class ProvisionTenantCommand extends Command
             'email' => is_string($email) && $email !== '' ? $email : fake()->unique()->safeEmail(),
             'password' => is_string($password) && $password !== '' ? $password : Str::password(16),
         ];
+    }
+
+    protected function hasProvidedUserPassword(): bool
+    {
+        $password = $this->option('user-password');
+
+        return is_string($password) && $password !== '';
     }
 }
