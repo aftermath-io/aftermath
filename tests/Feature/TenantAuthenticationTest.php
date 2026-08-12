@@ -22,6 +22,15 @@ class TenantAuthenticationTest extends TestCase
             ->assertRedirect('/login');
     }
 
+    public function test_guest_tenants_are_redirected_to_the_login_page_from_the_dashboard_route(): void
+    {
+        $this->createTenant();
+
+        $this->withServerVariables(['HTTP_HOST' => 'acme.aftermath.test'])
+            ->get('/dashboard')
+            ->assertRedirect('/login');
+    }
+
     public function test_tenant_user_can_log_in_and_reach_the_default_page(): void
     {
         $tenant = $this->createTenant();

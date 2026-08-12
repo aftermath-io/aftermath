@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\TenantAuthenticatedSessionController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Middleware\AuthenticateTenant;
+use App\Http\Middleware\RedirectIfAuthenticatedForTenant;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
@@ -31,13 +33,18 @@ Route::middleware([
             : redirect()->route('tenant.login', absolute: false);
     })->name('tenant.home');
 
-    Route::get('/login', [TenantAuthenticatedSessionController::class, 'create'])->name('tenant.login');
-    Route::post('/login', [TenantAuthenticatedSessionController::class, 'store'])->name('tenant.login.store');
-    Route::post('/logout', [TenantAuthenticatedSessionController::class, 'destroy'])->name('tenant.logout');
+    Route::middleware(RedirectIfAuthenticatedForTenant::class)->group(function () {
+        Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('tenant.login');
+        Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('tenant.login.store');
+    });
 
-    Route::get('/dashboard', function () {
-        $tenantName = tenant('name') ?? data_get(tenant('data'), 'name') ?? tenant('id');
+    Route::middleware(AuthenticateTenant::class)->group(function () {
+        Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('tenant.logout');
 
-        return "This is your multi-tenant application. This route is coming from tenant: {$tenantName}";
-    })->middleware('auth')->name('tenant.dashboard');
+        Route::get('/dashboard', function () {
+            $tenantName = tenant('name') ?? data_get(tenant('data'), 'name') ?? tenant('id');
+
+            return "This is your multi-tenant application. This route is coming from tenant: {$tenantName}";
+        })->name('tenant.dashboard');
+    });
 });

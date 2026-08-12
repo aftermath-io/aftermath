@@ -2,41 +2,36 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Auth;
 
+use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
-class TenantAuthenticatedSessionController extends Controller
+class AuthenticatedSessionController extends Controller
 {
-    public function create(): View|RedirectResponse
+    public function create(): View
     {
-        if (Auth::check()) {
-            return redirect()->route('tenant.dashboard', absolute: false);
-        }
-
         return view('tenant.auth.login');
     }
 
+    /**
+     * @throws ValidationException
+     */
     public function store(Request $request): RedirectResponse
     {
-        if (Auth::check()) {
-            return redirect()->route('tenant.dashboard', absolute: false);
-        }
-
         $credentials = $request->validate([
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
         ]);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            return back()
-                ->withErrors([
-                    'email' => 'The provided credentials do not match our records.',
-                ])
-                ->onlyInput('email');
+            throw ValidationException::withMessages([
+                'email' => trans('auth.failed'),
+            ]);
         }
 
         $request->session()->regenerate();
