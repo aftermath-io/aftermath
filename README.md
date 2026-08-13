@@ -1,58 +1,120 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Aftermath
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aftermath is a Laravel 13 application with domain-based multi-tenancy powered
+by `stancl/tenancy`. Each tenant has its own database and is resolved from the
+request host.
 
-## About Laravel
+## Requirements
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.3 or later
+- Composer
+- Node.js and npm
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+MYSQL is the default local database driver. MariaDB, and PostgreSQL are
+also supported for the central and tenant databases through Laravel and the
+tenancy configuration.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Getting started
 
-## Learning Laravel
+Clone the repository and create a new database. It is important that you use MYSQL.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Setup the DB in the .env an then run.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+php artisan migrate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+To seed the local development data, including the sample tenant, run:
 
-## Contributing
+```bash
+php artisan db:seed
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+This creates the `acme.aftermath.test` tenant and its tenant database. Its
+development login is:
 
-## Code of Conduct
+| Field | Value |
+| --- | --- |
+| URL | `http://acme.aftermath.test/login` |
+| Email | `admin@acme.aftermath.test` |
+| Password | `password` |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Do not use these credentials outside local development.
 
-## Security Vulnerabilities
+## Local domains
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Be sure to have valet installed and link it with the repository:
 
-## License
+```
+valet link && valet secure
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Use `http://aftermath.test` for the central application and
+`http://acme.aftermath.test/login` for the seeded tenant.
+
+## Database and tenancy workflow
+
+Central migrations in `database/migrations` create the central application
+schema, including the `tenants` and `domains` tables. Tenant-specific
+migrations belong in `database/migrations/tenant`; they are run against every
+tenant database.
+
+| Task | Command |
+| --- | --- |
+| Run pending central migrations | `php artisan migrate` |
+| Show central migration status | `php artisan migrate:status` |
+| Reset and recreate the central schema | `php artisan migrate:fresh` |
+| Reset, recreate, and seed the central schema | `php artisan migrate:fresh --seed` |
+| Run pending migrations for every tenant | `php artisan tenants:migrate` |
+| Run tenant migrations for selected IDs | `php artisan tenants:migrate --tenants=<tenant-id>` |
+| Recreate every tenant schema | `php artisan tenants:migrate-fresh` |
+| Seed all tenant databases | `php artisan tenants:seed` |
+| List tenants | `php artisan tenants:list` |
+
+`php artisan migrate:fresh` only rebuilds the central database. It does not
+delete or rebuild tenant databases. Use `tenants:migrate-fresh` separately
+when resetting tenant schemas.
+
+### Creating a tenant
+
+Provision tenants through the application command:
+
+```bash
+php artisan tenant:provision example.aftermath.test --name="Example Ltd"
+```
+
+It creates the central tenant record, creates and migrates the tenant database,
+attaches the domain, and creates an initial user:
+
+```text
+Email:    admin@example.aftermath.test
+Password: password
+```
+
+Add the new domain to `/etc/hosts` for local development:
+
+```text
+127.0.0.1 example.aftermath.test
+```
+
+The tenant is then available at `http://example.aftermath.test/login`. The
+provisioning command is intended for development; change the generated
+credentials before exposing a tenant to users.
+
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| `routes/web.php` | Central-domain routes |
+| `routes/tenant.php` | Tenant routes, protected by tenancy middleware |
+| `database/migrations` | Central database migrations |
+| `database/migrations/tenant` | Migrations applied to each tenant database |
+| `database/seeders/DatabaseSeeder.php` | Central development seed data |
+| `database/seeders/TenantSeeder.php` | Seeded Acme tenant |
+| `app/Services/ProvisionTenant.php` | Tenant database, migration, domain, and user provisioning |
+| `config/tenancy.php` | Central domains and tenancy bootstrap configuration |
+
+Tenant users authenticate against the initialized tenant database. Keep
+tenant-facing routes inside the middleware group in `routes/tenant.php`, and
+provision tenants through `ProvisionTenant` or `tenant:provision` rather than
+creating tenant models directly.
