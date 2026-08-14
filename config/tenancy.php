@@ -20,6 +20,7 @@ return [
         '127.0.0.1',
         'localhost',
         'aftermath.test',
+        'localhost:8080',
     ],
 
     /**

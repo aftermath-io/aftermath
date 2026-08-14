@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Handler\ProcessIncomingEvent;
+use Junges\Kafka\Facades\Kafka;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
+use Illuminate\Console\Command;
+
+#[Signature('kafka:consume')]
+#[Description('Command description')]
+class KafkaConsumer extends Command
+{
+    public function __construct(private readonly ProcessIncomingEvent $processIncomingEvent)
+    {
+        parent::__construct();
+    }
+
+    /**
+     * Execute the console command.
+     */
+    public function handle()
+    {
+        $consumer = Kafka::consumer([config('kafka.topic_events')], brokers: config('kafka.brokers'))
+            ->withHandler(function ($message) {
+                if (config('app.debug')) {
+                    $this->info('Received message: ' . $message->getBody());
+                }
+
+                $this->processIncomingEvent->handle($message->getBody());
+            })
+            ->build();
+
+        $this->info('Listening for messages on topic: ' . config('kafka.topic_events'));
+
+        $consumer->consume();
+    }
+}

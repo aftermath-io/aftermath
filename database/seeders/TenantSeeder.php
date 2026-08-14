@@ -17,7 +17,7 @@ class TenantSeeder extends Seeder
     public function run(): void
     {
         $tenant = app(ProvisionTenant::class)->handle(
-            domain: 'acme.aftermath.test',
+            domain: 'acme.localhost',
             data: ['name' => 'Acme Ltd'],
             userEmail: 'admin@acme.aftermath.test',
             userPassword: 'password',
