@@ -25,10 +25,10 @@ class KafkaConsumer extends Command
         $consumer = Kafka::consumer([config('kafka.topic_events')], brokers: config('kafka.brokers'))
             ->withHandler(function ($message) {
                 if (config('app.debug')) {
-                    $this->info('Received message: ' . $message->getBody());
+                    $this->info('Received message: ' . $message->getKey() . ' ' . $message->getBody());
                 }
 
-                $this->processIncomingEvent->handle($message->getBody());
+                $this->processIncomingEvent->handle($message->getKey(), json_decode($message->getBody(), true));
             })
             ->build();
 

@@ -1,0 +1,26 @@
+<?php
+
+namespace Database\Factories\Tenant;
+
+use App\Models\Tenant\Project;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<Project>
+ */
+class ProjectFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        return [
+            'name' => $this->faker->company(),
+            'description' => $this->faker->sentence(),
+            'dsn' => $this->faker->uuid() . ':' . $this->faker->uuid(), // Example DSN format
+        ];
+    }
+}

@@ -19,6 +19,10 @@ class Event extends Model
         'payload',
     ];
 
+    protected $casts = [
+        'payload' => 'array',
+    ];
+
     public function project()
     {
         return $this->belongsTo(Project::class);

@@ -1,14 +1,14 @@
 <?php
 
-namespace Database\Factories;
+namespace Database\Factories\Tenant;
 
-use App\Models\Project;
+use App\Models\Tenant\Event;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Project>
+ * @extends Factory<Event>
  */
-class ProjectFactory extends Factory
+class EventFactory extends Factory
 {
     /**
      * Define the model's default state.

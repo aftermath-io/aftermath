@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignUuid('project_id')->constrained('projects')->cascadeOnDelete();
             $table->string('type');
             $table->dateTime('occurred_at');
-            $table->string('environment');
+            $table->string('environment')->nullable();
             $table->json('payload');
             $table->timestamps();
         });

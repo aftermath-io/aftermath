@@ -24,5 +24,6 @@ class DatabaseSeeder extends Seeder
 
         // Seed a default tenant and a user inside that tenant.
         $this->call(TenantSeeder::class);
+        $this->call(ProjectSeeder::class);P
     }
 }
