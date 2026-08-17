@@ -1,18 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Tenant\Event;
+use App\Models\Tenant\Project;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    /**
-     * Handle the incoming request.
-     */
-    public function __invoke()
+    public function __invoke(): View
     {
         $tenantName = tenant('name') ?? data_get(tenant('data'), 'name') ?? tenant('id');
 
-        return "This is your multi-tenant application. This route is coming from tenant: {$tenantName}";
+        return view('tenant.dashboard', [
+            'tenantName' => $tenantName,
+            'projectCount' => Project::query()->count(),
+            'eventCount' => Event::query()->count(),
+        ]);
     }
 }

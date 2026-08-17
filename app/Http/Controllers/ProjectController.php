@@ -1,66 +1,75 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
-use App\Models\Tenant\Project;
+use App\Enums\EventType;
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
+use App\Models\Tenant\Project;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
 
 class ProjectController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(): View
     {
-        //
+        return view('tenant.project.index', [
+            'projects' => Project::query()->latest()->paginate(),
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function create(): View
     {
-        //
+        return view('tenant.project.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreProjectRequest $request)
+    public function store(StoreProjectRequest $request): RedirectResponse
     {
-        //
+        $project = new Project($request->validated());
+        $project->id = (string) Str::uuid();
+        $project->dsn = sprintf('%s:%s', tenant('id'), $project->id);
+        $project->save();
+
+        return to_route('projects.show', $project)
+            ->with('status', 'Project created.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Project $project)
+    public function show(Project $project): View
     {
-        //
+        return view('tenant.project.show', [
+            'project' => $project,
+            'exceptionEvents' => $project->events()
+                ->where('type', EventType::Exception->value)
+                ->latest('occurred_at')
+                ->get(),
+            'logEvents' => $project->events()
+                ->where('type', EventType::Log->value)
+                ->latest('occurred_at')
+                ->get(),
+        ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Project $project)
+    public function edit(Project $project): View
     {
-        //
+        return view('tenant.project.edit', compact('project'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateProjectRequest $request, Project $project)
+    public function update(UpdateProjectRequest $request, Project $project): RedirectResponse
     {
-        //
+        $project->update($request->validated());
+
+        return to_route('projects.show', $project)
+            ->with('status', 'Project updated.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Project $project)
+    public function destroy(Project $project): RedirectResponse
     {
-        //
+        $project->delete();
+
+        return to_route('projects.index')
+            ->with('status', 'Project deleted.');
     }
 }

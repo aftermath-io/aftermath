@@ -14,6 +14,7 @@ class Event extends Model
     protected $fillable = [
         'project_id',
         'type',
+        'name',
         'occurred_at',
         'environment',
         'payload',

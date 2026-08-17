@@ -15,6 +15,7 @@ return new class extends Migration
         Schema::create('events', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->string('name');
             $table->string('type');
             $table->dateTime('occurred_at');
             $table->string('environment')->nullable();

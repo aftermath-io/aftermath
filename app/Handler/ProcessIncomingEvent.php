@@ -3,7 +3,7 @@
 namespace App\Handler;
 
 use App\Enums\EventType;
-use App\Handler\ExceptionHandler;
+use App\Handler\ExceptionEventHandler;
 use App\Models\Tenant\Event;
 use Illuminate\Support\Arr;
 
@@ -13,6 +13,7 @@ class ProcessIncomingEvent
      * Create a new class instance.
      */
     public function __construct(
+        protected ExceptionEventHandler $exceptionEventHandler
     ) {}
 
     /**
@@ -42,17 +43,10 @@ class ProcessIncomingEvent
             return;
         }
 
-        tenancy()->initialize($tenant);
-
-        Event::create([
-            'type' => EventType::tryFrom($message['type'] ?? '')->value,
-            'payload' => Arr::get($message, 'payload'),
-            'occurred_at' => Arr::get($message, 'timestamp', now()),
-            'environment' => Arr::get($message, 'environment'),
-            'project_id' => $project->id,
-        ]);
-
-        tenancy()->end();
+        match ($type) {
+            EventType::Exception => $this->exceptionEventHandler->handle($tenant, $project, $message),
+            default => $this->handleEvent($tenant, $project, $message),
+        };
     }
 
     public function getTenantFromDsn(string $dsn): ?\App\Models\Tenant
@@ -79,5 +73,21 @@ class ProcessIncomingEvent
         tenancy()->end();
 
         return $project;
+    }
+
+    private function handleEvent(\App\Models\Tenant $tenant, \App\Models\Tenant\Project $project, array $message): void
+    {
+        tenancy()->initialize($tenant);
+
+        Event::create([
+            'type' => $message['type'] ?? 'unknown',
+            'name' => Arr::get($message['payload'] ?? [], 'message') ?? 'Event',
+            'payload' => $message['payload'] ?? [],
+            'occurred_at' => $message['timestamp'] ?? now(),
+            'environment' => $message['environment'] ?? null,
+            'project_id' => $project->id,
+        ]);
+
+        tenancy()->end();
     }
 }
