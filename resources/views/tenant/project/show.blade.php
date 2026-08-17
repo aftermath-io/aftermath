@@ -13,38 +13,52 @@
         <a href="{{ route('projects.edit', $project) }}" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50">Edit</a>
     </div>
 
-    <section class="mt-8 max-w-2xl rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
+    <section class="mt-8 rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <h2 class="font-semibold">Data source name</h2>
         <p class="mt-1 text-sm text-slate-600">Use this DSN when configuring your event sender.</p>
         <code class="mt-4 block overflow-x-auto rounded-md bg-slate-950 px-4 py-3 text-sm text-slate-100">{{ $project->dsn }}</code>
     </section>
 
-    <div class="mt-8 grid gap-8 lg:grid-cols-2">
-        @foreach (['Exception events' => $exceptionEvents, 'Log events' => $logEvents] as $heading => $events)
-            <section>
-                <h2 class="text-lg font-semibold">{{ $heading }}</h2>
+    <section class="mt-8">
+        <h2 class="text-lg font-semibold">Exceptions</h2>
 
-                <div class="mt-4 overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-slate-200">
-                    @forelse ($events as $event)
-                        <article class="border-b border-slate-200 px-6 py-4 last:border-0">
-                            <div class="flex items-start justify-between gap-4">
-                                <div>
-                                    <p class="font-medium">{{ $event->name }}</p>
-                                    <p class="font-medium">{{ $event->occurred_at }}</p>
-                                    @if ($event->environment)
-                                        <p class="mt-1 text-sm text-slate-600">{{ $event->environment }}</p>
-                                    @endif
-                                </div>
+        <div class="mt-4 overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-slate-200">
+            @forelse ($exceptionEvents as $event)
+                <article class="border-b border-slate-200 px-6 py-4 last:border-0">
+                    <a href="{{ route('projects.exceptions.show', [$project, $event]) }}" class="block rounded-md -m-2 p-2 hover:bg-slate-50">
+                        @php($message = data_get($event->payload, 'exception.values.0.message', $event->name))
+                        <div class="flex items-start justify-between gap-4">
+                            <div>
+                                <p class="font-medium">{{ $message }}</p>
+                                <p class="mt-1 text-sm text-slate-600">{{ $event->occurred_at }}</p>
+                                @if ($event->environment)
+                                    <p class="mt-1 text-sm text-slate-600">{{ $event->environment }}</p>
+                                @endif
                             </div>
-                            <!-- <pre class="mt-4 overflow-x-auto rounded-md bg-slate-950 p-3 text-xs text-slate-100">{{ json_encode($event->payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre> -->
-                        </article>
-                    @empty
-                        <p class="px-6 py-8 text-sm text-slate-600">No {{ strtolower($heading) }} received yet.</p>
-                    @endforelse
-                </div>
-            </section>
-        @endforeach
-    </div>
+                        </div>
+                    </a>
+                </article>
+            @empty
+                <p class="px-6 py-8 text-sm text-slate-600">No exceptions received yet.</p>
+            @endforelse
+        </div>
+    </section>
+
+    <section class="mt-8">
+        <h2 class="text-lg font-semibold">Log stream</h2>
+
+        <div class="mt-4 overflow-hidden rounded-lg bg-slate-950 shadow-sm ring-1 ring-slate-800">
+            @forelse ($logEvents as $event)
+                @php($level = strtoupper(data_get($event->payload, 'level', 'log')))
+                @php($message = data_get($event->payload, 'log.message', $event->name))
+                <article class="border-b border-slate-800 px-5 py-4 font-mono text-sm leading-6 last:border-0">
+                    <p class="whitespace-pre-wrap break-words text-slate-100">[{{ $event->occurred_at }}] {{ $event->environment ?? 'local' }}.{{ $level }}: {{ $message }}</p>
+                </article>
+            @empty
+                <p class="px-5 py-8 text-sm text-slate-400">No log events received yet.</p>
+            @endforelse
+        </div>
+    </section>
 
     <form method="POST" action="{{ route('projects.destroy', $project) }}" class="mt-8" onsubmit="return confirm('Delete this project and all of its events?');">
         @csrf

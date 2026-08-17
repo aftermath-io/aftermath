@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExceptionEventController;
+use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\Tenant\TenantLoginController;
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
@@ -33,6 +35,8 @@ Route::middleware([
     Route::middleware('auth')->group(function () {
         Route::get('/', DashboardController::class)->name('tenant.home');
         Route::post('/logout', [TenantLoginController::class, 'logout'])->name('tenant.logout');
-        Route::resource('projects', \App\Http\Controllers\ProjectController::class);
+        Route::resource('projects', ProjectController::class);
+        Route::get('projects/{project}/exceptions/{exception}', [ExceptionEventController::class, 'show'])
+            ->name('projects.exceptions.show');
     });
 });

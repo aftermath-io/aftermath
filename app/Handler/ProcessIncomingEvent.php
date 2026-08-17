@@ -5,6 +5,7 @@ namespace App\Handler;
 use App\Enums\EventType;
 use App\Handler\ExceptionEventHandler;
 use App\Models\Tenant\Event;
+use Carbon\Carbon;
 use Illuminate\Support\Arr;
 
 class ProcessIncomingEvent
@@ -83,7 +84,7 @@ class ProcessIncomingEvent
             'type' => $message['type'] ?? 'unknown',
             'name' => Arr::get($message['payload'] ?? [], 'message') ?? 'Event',
             'payload' => $message['payload'] ?? [],
-            'occurred_at' => $message['timestamp'] ?? now(),
+            'occurred_at' => Carbon::parse($message['timestamp']) ?? now(),
             'environment' => $message['environment'] ?? null,
             'project_id' => $project->id,
         ]);

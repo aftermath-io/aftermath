@@ -22,6 +22,7 @@ class Event extends Model
 
     protected $casts = [
         'payload' => 'array',
+        'occurred_at' => 'datetime',
     ];
 
     public function project()

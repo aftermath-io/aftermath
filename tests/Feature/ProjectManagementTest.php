@@ -125,14 +125,22 @@ class ProjectManagementTest extends TestCase
             'type' => 'exception',
             'occurred_at' => '2026-08-17 10:00:00',
             'environment' => 'production',
-            'payload' => ['message' => 'Exception event'],
+            'payload' => [
+                'exception' => ['values' => [['message' => 'Exception event']]],
+            ],
         ]);
         Event::query()->create([
             'project_id' => $project->id,
             'type' => 'log',
             'occurred_at' => '2026-08-17 11:00:00',
-            'environment' => 'staging',
-            'payload' => ['message' => 'Log event'],
+            'environment' => 'local',
+            'payload' => [
+                'level' => 'error',
+                'log' => [
+                    'formatted_message' => 'Log event',
+                ],
+                'metadata' => ['request_id' => 'abc-123'],
+            ],
         ]);
         Event::query()->create([
             'project_id' => $otherProject->id,
@@ -145,11 +153,58 @@ class ProjectManagementTest extends TestCase
             ->withoutMiddleware($this->tenantMiddleware())
             ->get("http://acme.aftermath.test/projects/{$project->id}")
             ->assertOk()
-            ->assertSee('Exception events')
-            ->assertSee('Log events')
+            ->assertSee('Exceptions')
+            ->assertSee('Log stream')
             ->assertSee('Exception event')
-            ->assertSee('Log event')
+            ->assertSee('[2026-08-17 11:00:00] local.ERROR: Log event {"request_id":"abc-123"}')
             ->assertDontSee('Other project event');
+    }
+
+    public function test_project_exception_event_has_a_readable_detail_page(): void
+    {
+        $user = User::factory()->create();
+        $project = Project::factory()->create();
+        $exception = Event::query()->create([
+            'project_id' => $project->id,
+            'type' => 'exception',
+            'occurred_at' => '2026-08-17 10:00:00',
+            'environment' => 'production',
+            'payload' => [
+                'exception' => [
+                    'values' => [
+                        [
+                            'message' => 'Database connection failed',
+                            'type' => 'PDOException',
+                            'handled' => false,
+                            'stacktrace' => [
+                                [
+                                    'module' => 'App\\Services\\Database',
+                                    'function' => 'connect',
+                                    'file' => '/var/www/app/Database.php',
+                                    'line' => 42,
+                                    'in_app' => true,
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+                'metadata' => [
+                    'tags' => ['service' => 'orders'],
+                ],
+            ],
+        ]);
+
+        $this->actingAs($user)
+            ->withoutMiddleware($this->tenantMiddleware())
+            ->get("http://acme.aftermath.test/projects/{$project->id}/exceptions/{$exception->id}")
+            ->assertOk()
+            ->assertSee('Database connection failed')
+            ->assertSee('/var/www/app/Database.php')
+            ->assertSee('PDOException')
+            ->assertSee('App\\Services\\Database')
+            ->assertSee('connect')
+            ->assertSee('service')
+            ->assertSee('No');
     }
 
     /**
