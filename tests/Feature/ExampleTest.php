@@ -7,13 +7,16 @@ use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_landing_page_explains_aftermath(): void
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response
+            ->assertOk()
+            ->assertSee('Error monitoring for your applications')
+            ->assertSee('Aftermath captures exceptions and logs from your applications')
+            ->assertSee('Start now')
+            ->assertSee(route('register.create'))
+            ->assertSee(route('docs.index'));
     }
 }

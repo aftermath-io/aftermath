@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Tenant;
+use App\Models\User;
+use Illuminate\Support\Str;
 use Stancl\Tenancy\Database\DatabaseManager;
 use Stancl\Tenancy\Jobs\CreateDatabase;
 use Stancl\Tenancy\Jobs\MigrateDatabase;
@@ -16,8 +18,13 @@ class ProvisionTenant
      *
      * @param  array<string, mixed>  $data
      */
-    public function handle(string $domain, array $data = [], string $userEmail, ?string $userPassword = null): Tenant
-    {
+    public function handle(
+        string $domain,
+        string $userEmail,
+        array $data = [],
+        ?string $userPassword = null,
+        ?string $userName = null,
+    ): Tenant {
         $tenant = Tenant::create($data);
 
         try {
@@ -26,7 +33,7 @@ class ProvisionTenant
 
             $tenant->createDomain($domain);
 
-            $this->createUser($tenant, $userEmail, $userPassword);
+            $this->createUser($tenant, $userEmail, $userPassword, $userName);
         } catch (\Throwable $exception) {
             $tenant->delete();
 
@@ -46,12 +53,13 @@ class ProvisionTenant
         (new MigrateDatabase($tenant))->handle();
     }
 
-    protected function createUser(Tenant $tenant, string $email, ?string $password = null): void
+    protected function createUser(Tenant $tenant, string $email, ?string $password = null, ?string $name = null): void
     {
-        $tenant->run(function () use ($email, $password) {
-            $user = new \App\Models\User();
+        $tenant->run(function () use ($email, $password, $name) {
+            $user = new User;
+            $user->name = $name;
             $user->email = $email;
-            $user->password = bcrypt($password ?? \Illuminate\Support\Str::random(16));
+            $user->password = bcrypt($password ?? Str::random(16));
             $user->save();
         });
     }

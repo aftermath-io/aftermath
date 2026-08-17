@@ -76,7 +76,9 @@ class ProjectManagementTest extends TestCase
             ->get("http://acme.aftermath.test/projects/{$createdProject->id}")
             ->assertOk()
             ->assertSee('A description')
-            ->assertSee($createdProject->dsn);
+            ->assertSee($createdProject->dsn)
+            ->assertSee('Need help with the setup?')
+            ->assertSee(route('docs.index'));
 
         $this->actingAs($user)
             ->withoutMiddleware($this->tenantMiddleware())

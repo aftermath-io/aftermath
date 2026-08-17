@@ -66,7 +66,8 @@ class DashboardTest extends TestCase
             ->assertSee('2')
             ->assertSee('Events')
             ->assertSee('1')
-            ->assertSee(route('projects.index'));
+            ->assertSee(route('projects.index'))
+            ->assertSee(route('docs.index'));
     }
 
     /**
