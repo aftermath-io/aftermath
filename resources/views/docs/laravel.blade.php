@@ -62,7 +62,9 @@ Log::channel('aftermath')->error('Payment processing failed', [
     'order_id' => $order->id,
 ]);
 @endverbatim</code></pre>
-                <p class="mt-4 text-slate-600">Logging is enabled by default. Configure its minimum level or disable it in your environment file.</p>
+                <p class="mt-4 text-slate-600">Enable logging by adding it to the log stack.</p>
+                <pre class="mt-4 overflow-x-auto rounded-lg bg-slate-950 p-4 text-sm text-slate-100"><code>LOG_STACK=single,aftermath</code></pre>
+                <p class="mt-4 text-slate-600">EYou can disable it or change the level by setting the .env settings:</p>
                 <pre class="mt-4 overflow-x-auto rounded-lg bg-slate-950 p-4 text-sm text-slate-100"><code>AFTERMATH_LOGGING_ENABLED=true
 AFTERMATH_LOGGING_LEVEL=warning</code></pre>
                 <p class="mt-4 text-slate-600">When no logging level is set, the package uses <code class="rounded bg-slate-100 px-1 py-0.5 text-sm">LOG_LEVEL</code>, or <code class="rounded bg-slate-100 px-1 py-0.5 text-sm">debug</code>.</p>
