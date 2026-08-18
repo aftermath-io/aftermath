@@ -25,6 +25,11 @@ class RegistrationController extends Controller
             userName: $validated['name'],
         );
 
-        return redirect()->away("{$request->getScheme()}://{$validated['domain']}/login");
+        $port = $request->getPort();
+        $portSuffix = ($request->isSecure() && $port === 443) || (! $request->isSecure() && $port === 80)
+            ? ''
+            : ":{$port}";
+
+        return redirect()->away("{$request->getScheme()}://{$validated['domain']}{$portSuffix}/login");
     }
 }

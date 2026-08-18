@@ -2,12 +2,13 @@
 
 @section('content')
     <div class="max-w-2xl">
-        <h1 class="text-2xl font-semibold">New project</h1>
-        <p class="mt-1 text-sm text-slate-600">Set up a project to receive and organize events.</p>
+        <x-ui.page-header title="New project" description="Set up a project to receive and organize events." />
 
-        <form method="POST" action="{{ route('projects.store') }}" class="mt-8 space-y-6 rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
+        <x-ui.card class="mt-8 p-6">
+        <form method="POST" action="{{ route('projects.store') }}" class="space-y-6">
             @csrf
             @include('tenant.project.partials.form')
         </form>
+        </x-ui.card>
     </div>
 @endsection

@@ -1,7 +1,7 @@
 @extends('layouts.main', ['title' => 'Dashboard'])
 
 @section('content')
-    <div class="rounded-lg bg-white p-8 shadow-sm ring-1 ring-slate-200">
+    <x-ui.card class="p-8">
         <h1 class="text-2xl font-semibold">Welcome to {{ $tenantName }}</h1>
         <p class="mt-2 text-slate-600">Create and manage projects to start tracking incoming events.</p>
 
@@ -16,7 +16,7 @@
                 <p class="text-sm font-medium text-slate-600">Events</p>
                 <p class="mt-2 text-3xl font-semibold">{{ $eventCount }}</p>
                 <p class="mt-2 text-sm text-slate-600">Events received across all projects</p>
-            </div>
+            </x-ui.card>
         </div>
     </div>
 @endsection

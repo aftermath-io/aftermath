@@ -1,16 +1,13 @@
 @extends('layouts.main', ['title' => 'Projects'])
 
 @section('content')
-    <div class="flex items-center justify-between">
-        <div>
-            <h1 class="text-2xl font-semibold">Projects</h1>
-            <p class="mt-1 text-sm text-slate-600">Manage the applications that send events to Aftermath.</p>
-        </div>
+    <x-ui.page-header title="Projects" description="Manage the applications that send events to Aftermath.">
+        <x-slot:actions>
+            <x-ui.button :href="route('projects.create')">New project</x-ui.button>
+        </x-slot:actions>
+    </x-ui.page-header>
 
-        <a href="{{ route('projects.create') }}" class="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">New project</a>
-    </div>
-
-    <div class="mt-8 overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-slate-200">
+    <x-ui.card class="mt-8 overflow-hidden">
         @forelse ($projects as $project)
             <a href="{{ route('projects.show', $project) }}" class="block border-b border-slate-200 px-6 py-4 last:border-0 hover:bg-slate-50">
                 <div class="flex items-center justify-between gap-4">
@@ -29,7 +26,7 @@
                 <p class="mt-1 text-sm text-slate-600">Create a project to start receiving events.</p>
             </div>
         @endforelse
-    </div>
+    </x-ui.card>
 
     @if ($projects->hasPages())
         <div class="mt-6">

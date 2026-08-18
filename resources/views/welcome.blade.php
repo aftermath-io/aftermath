@@ -12,28 +12,28 @@
                 Aftermath captures exceptions and logs from your applications, so you can understand errors and act on them quickly.
             </p>
             <div class="mt-8 flex flex-wrap justify-center gap-3">
-                <a href="{{ route('register.create') }}" class="inline-flex rounded-md bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/15 transition hover:-translate-y-0.5 hover:bg-slate-700">
+                <x-ui.button :href="route('register.create')" class="px-5 py-3 font-semibold shadow-lg shadow-slate-900/15 transition hover:-translate-y-0.5">
                     Start now
-                </a>
-                <a href="{{ route('docs.index') }}" class="inline-flex rounded-md border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50">
+                </x-ui.button>
+                <x-ui.button :href="route('docs.index')" variant="secondary" class="px-5 py-3 font-semibold shadow-sm">
                     Read the documentation
-                </a>
+                </x-ui.button>
             </div>
         </div>
 
         <div class="mx-auto mt-16 grid max-w-4xl gap-4 text-left sm:grid-cols-3">
-            <div class="rounded-xl border border-white/70 bg-white/80 p-5 shadow-sm backdrop-blur">
+            <x-ui.card class="rounded-xl border border-white/70 bg-white/80 p-5 backdrop-blur">
                 <p class="text-sm font-semibold text-slate-900">Capture errors</p>
                 <p class="mt-2 text-sm leading-6 text-slate-600">Receive unhandled exceptions as they happen.</p>
-            </div>
-            <div class="rounded-xl border border-white/70 bg-white/80 p-5 shadow-sm backdrop-blur">
+            </x-ui.card>
+            <x-ui.card class="rounded-xl border border-white/70 bg-white/80 p-5 backdrop-blur">
                 <p class="text-sm font-semibold text-slate-900">Keep context</p>
                 <p class="mt-2 text-sm leading-6 text-slate-600">Inspect stack traces, logs, and runtime metadata.</p>
-            </div>
-            <div class="rounded-xl border border-white/70 bg-white/80 p-5 shadow-sm backdrop-blur">
+            </x-ui.card>
+            <x-ui.card class="rounded-xl border border-white/70 bg-white/80 p-5 backdrop-blur">
                 <p class="text-sm font-semibold text-slate-900">Resolve faster</p>
                 <p class="mt-2 text-sm leading-6 text-slate-600">Focus on the information needed to fix the issue.</p>
-            </div>
+            </x-ui.card>
         </div>
     </main>
 @endsection

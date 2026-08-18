@@ -45,14 +45,14 @@ class RegistrationTest extends TestCase
 
         $this->app->instance(ProvisionTenant::class, $provisionTenant);
 
-        $this->post('http://localhost/register', [
+        $this->post('http://localhost:8080/register', [
             'tenant_name' => 'Acme Ltd',
             'subdomain' => 'Acme',
             'name' => 'Acme Admin',
             'email' => 'admin@acme.test',
             'password' => 'password',
             'password_confirmation' => 'password',
-        ])->assertRedirect('http://acme.localhost/login');
+        ])->assertRedirect('http://acme.localhost:8080/login');
     }
 
     public function test_registration_requires_a_valid_workspace_address(): void

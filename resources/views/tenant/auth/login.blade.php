@@ -2,7 +2,8 @@
 
 @section('content')
     <div class="mx-auto flex min-h-[calc(100vh-8rem)] max-w-md items-center">
-        <form method="POST" action="{{ route('tenant.login.store') }}" class="w-full space-y-6 rounded-lg bg-white p-8 shadow-sm ring-1 ring-slate-200">
+        <x-ui.card class="w-full p-8">
+        <form method="POST" action="{{ route('tenant.login.store') }}" class="space-y-6">
             @csrf
 
             <div>
@@ -10,25 +11,21 @@
                 <p class="mt-1 text-sm text-slate-600">Access your tenant account.</p>
             </div>
 
-            <div>
-                <label for="email" class="block text-sm font-medium">Email</label>
+            <x-ui.field label="Email" for="email" error="email">
                 <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required autofocus class="mt-1 block w-full rounded-md border-slate-300 shadow-sm">
-                @error('email')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
+            </x-ui.field>
 
-            <div>
-                <label for="password" class="block text-sm font-medium">Password</label>
+            <x-ui.field label="Password" for="password">
                 <input id="password" name="password" type="password" autocomplete="current-password" required class="mt-1 block w-full rounded-md border-slate-300 shadow-sm">
-            </div>
+            </x-ui.field>
 
             <label class="flex items-center gap-2 text-sm">
                 <input name="remember" type="checkbox" value="1">
                 Remember me
             </label>
 
-            <button type="submit" class="w-full rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700">Sign in</button>
+            <x-ui.button type="submit" class="w-full">Sign in</x-ui.button>
         </form>
+        </x-ui.card>
     </div>
 @endsection
