@@ -55,7 +55,7 @@
             @forelse ($logEvents as $event)
                 @php($level = strtoupper(data_get($event->payload, 'level', 'log')))
                 @php($message = data_get($event->payload, 'log.message', $event->name))
-                <article class="border-b border-slate-800 px-5 py-4 font-mono text-sm leading-6 last:border-0">
+                <article class="border-b border-slate-800 px-5 font-mono text-xs leading-6 last:border-0">
                     <p class="whitespace-pre-wrap break-words text-slate-100">[{{ $event->occurred_at }}] {{ $event->environment ?? 'local' }}.{{ $level }}: {{ $message }}</p>
                 </article>
             @empty
