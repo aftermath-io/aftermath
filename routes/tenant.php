@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExceptionEventController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\Tenant\TenantImpersonationController;
+use App\Http\Controllers\Tenant\TenantInvitationController;
 use App\Http\Controllers\Tenant\TenantLoginController;
 use App\Http\Controllers\Tenant\TenantPasswordController;
 use Illuminate\Support\Facades\Route;
@@ -49,6 +50,9 @@ Route::middleware([
         Route::post('/logout', [TenantLoginController::class, 'logout'])->name('tenant.logout');
         Route::get('/password', [TenantPasswordController::class, 'edit'])->name('tenant.password.edit');
         Route::put('/password', [TenantPasswordController::class, 'update'])->name('tenant.password.update');
+        Route::get('/users', [TenantInvitationController::class, 'index'])->name('tenant.users.index');
+        Route::get('/users/invite', [TenantInvitationController::class, 'create'])->name('tenant.users.invite.create');
+        Route::post('/users/invite', [TenantInvitationController::class, 'store'])->name('tenant.users.invite.store');
         Route::resource('projects', ProjectController::class);
         Route::get('projects/{project}/exceptions/{exception}', [ExceptionEventController::class, 'show'])
             ->name('projects.exceptions.show');

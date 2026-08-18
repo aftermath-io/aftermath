@@ -172,4 +172,50 @@ class TenantLoginTest extends TestCase
             ->assertSessionHas('status');
         Notification::assertSentTo($user, ResetPassword::class);
     }
+
+    public function test_a_tenant_user_can_invite_a_new_user(): void
+    {
+        Notification::fake();
+
+        $response = $this
+            ->actingAs(User::factory()->create())
+            ->withoutMiddleware([
+                InitializeTenancyByDomain::class,
+                PreventAccessFromCentralDomains::class,
+                PreventRequestForgery::class,
+            ])
+            ->post('http://acme.aftermath.test/users/invite', [
+                'name' => 'Invited User',
+                'email' => 'invited@example.com',
+            ]);
+
+        $response
+            ->assertRedirect('/users')
+            ->assertSessionHas('status', 'Invitation sent.');
+
+        $invitedUser = User::query()->where('email', 'invited@example.com')->firstOrFail();
+        $this->assertSame('Invited User', $invitedUser->name);
+        Notification::assertSentTo($invitedUser, ResetPassword::class);
+    }
+
+    public function test_a_tenant_user_can_view_all_tenant_users(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Tenant User',
+            'email' => 'tenant@example.com',
+        ]);
+
+        $this
+            ->actingAs($user)
+            ->withoutVite()
+            ->withoutMiddleware([
+                InitializeTenancyByDomain::class,
+                PreventAccessFromCentralDomains::class,
+            ])
+            ->get('http://acme.aftermath.test/users')
+            ->assertOk()
+            ->assertSee('Tenant User')
+            ->assertSee('tenant@example.com')
+            ->assertSee('Invite user');
+    }
 }
