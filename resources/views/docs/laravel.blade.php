@@ -9,7 +9,7 @@
         </nav>
 
         <header class="mt-8 border-b border-slate-200 pb-10">
-            <p class="text-sm font-semibold uppercase tracking-wider text-indigo-600">Integration</p>
+            <p class="text-sm font-semibold uppercase tracking-wider text-accent">Integration</p>
             <h1 class="mt-2 text-4xl font-semibold tracking-tight">Aftermath for Laravel</h1>
             <p class="mt-4 text-lg leading-8 text-slate-600">Capture unhandled Laravel exceptions and application logs in Aftermath.</p>
         </header>

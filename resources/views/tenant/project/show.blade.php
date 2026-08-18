@@ -19,7 +19,7 @@
         <code class="mt-4 block overflow-x-auto rounded-md bg-slate-950 px-4 py-3 text-sm text-slate-100">{{ $project->dsn }}</code>
         <p class="mt-4 text-sm text-slate-600">
             Need help with the setup?
-            <a href="{{ route('docs.index') }}" class="font-medium text-indigo-600 hover:text-indigo-800">Read the documentation.</a>
+            <a href="{{ route('docs.index') }}" class="font-medium text-accent hover:text-accent/80">Read the documentation.</a>
         </p>
     </section>
 

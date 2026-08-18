@@ -5,7 +5,7 @@
         <a href="/" class="text-sm font-medium text-slate-600 hover:text-slate-950">← {{ config('app.name') }}</a>
 
         <div class="mt-8">
-            <p class="text-sm font-semibold uppercase tracking-wider text-indigo-600">Get started</p>
+            <p class="text-sm font-semibold uppercase tracking-wider text-accent">Get started</p>
             <h1 class="mt-2 text-3xl font-semibold tracking-tight">Create your workspace</h1>
             <p class="mt-3 text-slate-600">We will set up your workspace, database, and first user right away.</p>
         </div>
@@ -15,12 +15,12 @@
             @csrf
 
             <x-ui.field label="Workspace name" for="tenant_name" error="tenant_name">
-                <input id="tenant_name" name="tenant_name" type="text" value="{{ old('tenant_name') }}" required autofocus class="mt-2 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                <input id="tenant_name" name="tenant_name" type="text" value="{{ old('tenant_name') }}" required autofocus class="mt-2 block w-full rounded-md border-slate-300 shadow-sm focus:border-accent focus:ring-accent">
             </x-ui.field>
 
             <x-ui.field label="Workspace address" for="subdomain" error="subdomain">
                 <div class="mt-2 flex rounded-md shadow-sm">
-                    <input id="subdomain" name="subdomain" type="text" value="{{ old('subdomain') }}" required class="block min-w-0 flex-1 rounded-l-md border-slate-300 focus:border-indigo-500 focus:ring-indigo-500" aria-describedby="subdomain-suffix">
+                    <input id="subdomain" name="subdomain" type="text" value="{{ old('subdomain') }}" required class="block min-w-0 flex-1 rounded-l-md border-slate-300 focus:border-accent focus:ring-accent" aria-describedby="subdomain-suffix">
                     <span id="subdomain-suffix" class="inline-flex items-center rounded-r-md border border-l-0 border-slate-300 bg-slate-50 px-3 text-sm text-slate-500">.{{ request()->getHttpHost() }}</span>
                 </div>
                 @error('domain')
@@ -33,19 +33,19 @@
 
                 <div class="mt-4 space-y-4">
                     <x-ui.field label="Name" for="name" error="name">
-                        <input id="name" name="name" type="text" value="{{ old('name') }}" required autocomplete="name" class="mt-2 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <input id="name" name="name" type="text" value="{{ old('name') }}" required autocomplete="name" class="mt-2 block w-full rounded-md border-slate-300 shadow-sm focus:border-accent focus:ring-accent">
                     </x-ui.field>
 
                     <x-ui.field label="Email address" for="email" error="email">
-                        <input id="email" name="email" type="email" value="{{ old('email') }}" required autocomplete="email" class="mt-2 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <input id="email" name="email" type="email" value="{{ old('email') }}" required autocomplete="email" class="mt-2 block w-full rounded-md border-slate-300 shadow-sm focus:border-accent focus:ring-accent">
                     </x-ui.field>
 
                     <x-ui.field label="Password" for="password" error="password">
-                        <input id="password" name="password" type="password" required autocomplete="new-password" class="mt-2 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <input id="password" name="password" type="password" required autocomplete="new-password" class="mt-2 block w-full rounded-md border-slate-300 shadow-sm focus:border-accent focus:ring-accent">
                     </x-ui.field>
 
                     <x-ui.field label="Confirm password" for="password_confirmation">
-                        <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password" class="mt-2 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password" class="mt-2 block w-full rounded-md border-slate-300 shadow-sm focus:border-accent focus:ring-accent">
                     </x-ui.field>
                 </div>
             </div>

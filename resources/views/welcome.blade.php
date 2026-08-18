@@ -1,14 +1,14 @@
 @extends('layouts.landing', ['title' => config('app.name')])
 
 @section('content')
-    <main class="relative isolate flex flex-col min-h-screen items-center overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-sky-50 px-6 py-20 sm:px-12 sm:py-28">
-        <div class="absolute -top-24 right-0 -z-10 h-72 w-full rounded-full bg-indigo-200/50 blur-3xl"></div>
-        <div class="absolute -bottom-32 left-12 -z-10 h-72 w-full rounded-full bg-sky-200/50 blur-3xl"></div>
+    <main class="relative isolate flex flex-col min-h-screen items-center overflow-hidden bg-gradient-to-br from-accent/10 via-white to-sky-50 px-6 py-20 sm:px-12 sm:py-28">
+        <div class="absolute -top-24 right-0 -z-10 h-72 w-full rounded-full bg-accent/50 blur-3xl"></div>
+        <div class="absolute -bottom-32 left-12 -z-10 h-72 w-full rounded-full bg-accent/20 blur-3xl"></div>
 
         <div class="mx-auto text-center">
-            <p class="inline-flex rounded-full bg-indigo-100 px-3 py-1 text-sm font-semibold text-indigo-700">Error monitoring for your applications</p>
-            <h1 class="mt-5 text-4xl font-semibold tracking-tight text-slate-950 sm:text-6xl">{{ config('app.name') }}</h1>
-            <p class="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-600">
+            <p class="inline-flex rounded-full bg-accent/10 px-3 py-1 text-sm font-semibold text-accent">Error monitoring for your applications</p>
+            <img src="{{ asset('assets/appname.png') }}" alt="{{ config('app.name') }} logo" class="mx-auto h-40 object-contain">
+            <p class="mx-auto max-w-2xl text-lg leading-8 text-slate-600">
                 Aftermath captures exceptions and logs from your applications, so you can understand errors and act on them quickly.
             </p>
             <div class="mt-8 flex flex-wrap justify-center gap-3">

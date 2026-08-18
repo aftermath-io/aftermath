@@ -2,7 +2,9 @@
     @auth
         <header class="border-b border-slate-200 bg-white">
             <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-                <a href="{{ route('tenant.home') }}" class="text-lg font-semibold">{{ config('app.name') }}</a>
+                <a href="{{ route('tenant.home') }}" class="text-lg font-semibold">
+                    <img src="{{ global_asset('assets/appname.png') }}" alt="{{ config('app.name') }} logo" class="h-8 w-auto">
+                </a>
 
                 <nav class="flex items-center gap-5 text-sm font-medium">
                     <a href="{{ route('tenant.home') }}" class="text-slate-600 hover:text-slate-950">Dashboard</a>
