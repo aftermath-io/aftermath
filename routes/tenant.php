@@ -7,6 +7,7 @@ use App\Http\Controllers\ExceptionEventController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\Tenant\TenantImpersonationController;
 use App\Http\Controllers\Tenant\TenantLoginController;
+use App\Http\Controllers\Tenant\TenantPasswordController;
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
@@ -33,11 +34,21 @@ Route::middleware([
     Route::middleware('guest')->group(function () {
         Route::get('/login', [TenantLoginController::class, 'showLoginForm'])->name('tenant.login');
         Route::post('/login', [TenantLoginController::class, 'login'])->name('tenant.login.store');
+        Route::get('/forgot-password', [TenantPasswordController::class, 'showForgotPasswordForm'])
+            ->name('tenant.password.request');
+        Route::post('/forgot-password', [TenantPasswordController::class, 'sendResetLink'])
+            ->name('tenant.password.email');
+        Route::get('/reset-password/{token}', [TenantPasswordController::class, 'showResetForm'])
+            ->name('password.reset');
+        Route::post('/reset-password', [TenantPasswordController::class, 'reset'])
+            ->name('tenant.password.store');
     });
 
     Route::middleware('auth')->group(function () {
         Route::get('/', DashboardController::class)->name('tenant.home');
         Route::post('/logout', [TenantLoginController::class, 'logout'])->name('tenant.logout');
+        Route::get('/password', [TenantPasswordController::class, 'edit'])->name('tenant.password.edit');
+        Route::put('/password', [TenantPasswordController::class, 'update'])->name('tenant.password.update');
         Route::resource('projects', ProjectController::class);
         Route::get('projects/{project}/exceptions/{exception}', [ExceptionEventController::class, 'show'])
             ->name('projects.exceptions.show');

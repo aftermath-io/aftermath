@@ -7,6 +7,7 @@
                 <nav class="flex items-center gap-5 text-sm font-medium">
                     <a href="{{ route('tenant.home') }}" class="text-slate-600 hover:text-slate-950">Dashboard</a>
                     <a href="{{ route('projects.index') }}" class="text-slate-600 hover:text-slate-950">Projects</a>
+                    <a href="{{ route('tenant.password.edit') }}" class="text-slate-600 hover:text-slate-950">Password</a>
                     <a href="{{ route('docs.index') }}" class="text-slate-600 hover:text-slate-950">Documentation</a>
                     <form method="POST" action="{{ route('tenant.logout') }}">
                         @csrf
