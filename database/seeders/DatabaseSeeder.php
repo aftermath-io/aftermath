@@ -18,9 +18,12 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Superadmin',
+            'email' => 'superadmin@aftermath.test',
+            'password' => 'password',
         ]);
+
+        $this->command->info('Created Superadmin user: superadmin@aftermath.test / password');
 
         // Seed a default tenant and a user inside that tenant.
         $this->call(TenantSeeder::class);

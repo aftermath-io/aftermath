@@ -1,0 +1,23 @@
+<x-layouts.base :title="$title ?? null">
+    @auth
+        <header class="border-b border-slate-200 bg-white">
+            <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+                <a href="{{ route('superadmin.tenants.index') }}" class="text-lg font-semibold">{{ config('app.name') }} Superadmin</a>
+
+                <nav class="flex items-center gap-5 text-sm font-medium">
+                    <a href="{{ route('superadmin.tenants.index') }}" class="text-slate-600 hover:text-slate-950">Tenants</a>
+                    <form method="POST" action="{{ route('superadmin.logout') }}">
+                        @csrf
+                        <button type="submit" class="text-slate-600 hover:text-slate-950">Sign out</button>
+                    </form>
+                </nav>
+            </div>
+        </header>
+    @endauth
+
+    <main class="mx-auto max-w-6xl px-6 py-8">
+        <x-ui.status-message />
+
+        @yield('content')
+    </main>
+</x-layouts.base>

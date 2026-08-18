@@ -13,7 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(
-            fn (Request $request) => route('tenant.login'),
+            fn (Request $request) => in_array($request->getHost(), config('tenancy.central_domains'), true)
+                ? route('superadmin.login')
+                : route('tenant.login'),
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {

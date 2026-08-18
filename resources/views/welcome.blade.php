@@ -12,8 +12,8 @@
                 Aftermath captures exceptions and logs from your applications, so you can understand errors and act on them quickly.
             </p>
             <div class="mt-8 flex flex-wrap justify-center gap-3">
-                <x-ui.button :href="route('register.create')" class="px-5 py-3 font-semibold shadow-lg shadow-slate-900/15 transition hover:-translate-y-0.5">
-                    Start now
+                <x-ui.button class="px-5 py-3 font-semibold shadow-lg shadow-slate-900/15 transition hover:-translate-y-0.5">
+                    Coming soon
                 </x-ui.button>
                 <x-ui.button :href="route('docs.index')" variant="secondary" class="px-5 py-3 font-semibold shadow-sm">
                     Read the documentation

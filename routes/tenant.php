@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExceptionEventController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\Tenant\TenantImpersonationController;
 use App\Http\Controllers\Tenant\TenantLoginController;
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
@@ -27,6 +28,8 @@ Route::middleware([
     InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
 ])->group(function () {
+    Route::get('/impersonate/{token}', TenantImpersonationController::class)->name('tenant.impersonate');
+
     Route::middleware('guest')->group(function () {
         Route::get('/login', [TenantLoginController::class, 'showLoginForm'])->name('tenant.login');
         Route::post('/login', [TenantLoginController::class, 'login'])->name('tenant.login.store');

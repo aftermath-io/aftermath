@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\Superadmin\AuthenticatedSessionController;
+use App\Http\Controllers\Superadmin\TenantController;
+use App\Http\Controllers\Superadmin\TenantUserController;
 use Illuminate\Support\Facades\Route;
 
 foreach (config('tenancy.central_domains') as $domain) {
@@ -9,9 +12,25 @@ foreach (config('tenancy.central_domains') as $domain) {
             return view('welcome');
         });
 
-        Route::get('/register', [RegistrationController::class, 'create'])->name('register.create');
-        Route::post('/register', [RegistrationController::class, 'store'])->name('register.store');
+        // Route::get('/register', [RegistrationController::class, 'create'])->name('register.create');
+        // Route::post('/register', [RegistrationController::class, 'store'])->name('register.store');
         Route::view('/docs', 'docs.index')->name('docs.index');
         Route::view('/docs/laravel', 'docs.laravel')->name('docs.laravel');
+
+        Route::middleware('guest')->group(function () {
+            Route::get('/superadmin/login', [AuthenticatedSessionController::class, 'create'])->name('superadmin.login');
+            Route::post('/superadmin/login', [AuthenticatedSessionController::class, 'store'])->name('superadmin.login.store');
+        });
+
+        Route::middleware('auth')->prefix('superadmin')->name('superadmin.')->group(function () {
+            Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+            Route::resource('tenants', TenantController::class);
+            Route::get('tenants/{tenant}/users/create', [TenantUserController::class, 'create'])->name('tenants.users.create');
+            Route::post('tenants/{tenant}/users', [TenantUserController::class, 'store'])->name('tenants.users.store');
+            Route::get('tenants/{tenant}/users/{user}/edit', [TenantUserController::class, 'edit'])->name('tenants.users.edit');
+            Route::put('tenants/{tenant}/users/{user}', [TenantUserController::class, 'update'])->name('tenants.users.update');
+            Route::delete('tenants/{tenant}/users/{user}', [TenantUserController::class, 'destroy'])->name('tenants.users.destroy');
+            Route::post('tenants/{tenant}/users/{user}/impersonate', [TenantUserController::class, 'impersonate'])->name('tenants.users.impersonate');
+        });
     });
 }
