@@ -8,9 +8,9 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('kafka:consume')]
-#[Description('Command description')]
-class KafkaConsumer extends Command
+#[Signature('kafka:consume-events')]
+#[Description('Consume events from Kafka topic')]
+class KafkaEventConsumer extends Command
 {
     public function __construct(private readonly ProcessIncomingEvent $processIncomingEvent)
     {
