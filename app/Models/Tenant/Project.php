@@ -34,6 +34,14 @@ class Project extends Model
     }
 
     /**
+     * @return HasMany<NotificationIntegration, $this>
+     */
+    public function notificationIntegrations(): HasMany
+    {
+        return $this->hasMany(NotificationIntegration::class);
+    }
+
+    /**
      * @return HasMany<Trace, $this>
      */
     public function traces(): HasMany

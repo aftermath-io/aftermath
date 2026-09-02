@@ -16,6 +16,8 @@ foreach (config('tenancy.central_domains') as $domain) {
         // Route::post('/register', [RegistrationController::class, 'store'])->name('register.store');
         Route::view('/docs', 'docs.index')->name('docs.index');
         Route::view('/docs/laravel', 'docs.laravel')->name('docs.laravel');
+        Route::view('/docs/slack-notifications', 'docs.slack')->name('docs.slack');
+        Route::view('/docs/teams-notifications', 'docs.teams')->name('docs.teams');
 
         Route::middleware('guest')->group(function () {
             Route::get('/superadmin/login', [AuthenticatedSessionController::class, 'create'])->name('superadmin.login');

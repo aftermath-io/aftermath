@@ -114,6 +114,8 @@ class ProjectManagementTest extends TestCase
             ->assertSee('A description')
             ->assertSee($createdProject->dsn)
             ->assertSee('Need help with the setup?')
+            ->assertSee('Configure notifications')
+            ->assertSee(route('projects.notifications.index', $createdProject))
             ->assertSee(route('docs.index'));
 
         $this->actingAs($user)

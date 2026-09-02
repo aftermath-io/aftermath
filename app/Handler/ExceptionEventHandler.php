@@ -5,6 +5,7 @@ namespace App\Handler;
 use App\Models\Tenant;
 use App\Models\Tenant\Event;
 use App\Models\Tenant\Project;
+use App\Jobs\SendExceptionNotification;
 use App\Services\ExceptionIssueGrouper;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
@@ -32,19 +33,37 @@ class ExceptionEventHandler
             $name = Arr::get($payload, 'exception.values.0.message') ?: 'Exception';
             $occurredAt = Carbon::parse($message['timestamp'] ?? now());
 
-            DB::transaction(function () use ($project, $message, $payload, $name, $occurredAt): void {
-                $issue = $this->issueGrouper->group($project, $payload, $occurredAt);
+            DB::transaction(function () use ($tenant, $project, $message, $payload, $name, $occurredAt): void {
+                $groupedIssue = $this->issueGrouper->group($project, $payload, $occurredAt);
 
-                Event::create([
+                $event = Event::create([
                     'type' => $message['type'] ?? 'exception',
                     'name' => $name,
                     'payload' => $payload,
                     'occurred_at' => $occurredAt,
                     'environment' => $message['environment'] ?? null,
                     'project_id' => $project->id,
-                    'issue_id' => $issue->id,
+                    'issue_id' => $groupedIssue->issue->id,
                     'trace_id' => $message['trace_id'] ?? null,
                 ]);
+
+                SendExceptionNotification::dispatch(
+                    $tenant->id,
+                    $project->id,
+                    $event->id,
+                    $groupedIssue->issue->id,
+                    'exception_event',
+                )->afterCommit();
+
+                if ($groupedIssue->wasCreated) {
+                    SendExceptionNotification::dispatch(
+                        $tenant->id,
+                        $project->id,
+                        $event->id,
+                        $groupedIssue->issue->id,
+                        'new_issue',
+                    )->afterCommit();
+                }
             });
         } finally {
             tenancy()->end();

@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExceptionEventController;
 use App\Http\Controllers\IssueController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\Tenant\NotificationIntegrationController;
 use App\Http\Controllers\Tenant\TenantImpersonationController;
 use App\Http\Controllers\Tenant\TenantInvitationController;
 use App\Http\Controllers\Tenant\TenantLoginController;
@@ -52,10 +53,20 @@ Route::middleware([
         Route::post('/logout', [TenantLoginController::class, 'logout'])->name('tenant.logout');
         Route::get('/password', [TenantPasswordController::class, 'edit'])->name('tenant.password.edit');
         Route::put('/password', [TenantPasswordController::class, 'update'])->name('tenant.password.update');
+        Route::get('/notifications', [NotificationIntegrationController::class, 'overview'])
+            ->name('tenant.notifications.index');
         Route::get('/users', [TenantInvitationController::class, 'index'])->name('tenant.users.index');
         Route::get('/users/invite', [TenantInvitationController::class, 'create'])->name('tenant.users.invite.create');
         Route::post('/users/invite', [TenantInvitationController::class, 'store'])->name('tenant.users.invite.store');
         Route::resource('projects', ProjectController::class);
+        Route::get('projects/{project}/notifications', [NotificationIntegrationController::class, 'index'])
+            ->name('projects.notifications.index');
+        Route::post('projects/{project}/notifications', [NotificationIntegrationController::class, 'store'])
+            ->name('projects.notifications.store');
+        Route::put('projects/{project}/notifications/{notification}', [NotificationIntegrationController::class, 'update'])
+            ->name('projects.notifications.update');
+        Route::delete('projects/{project}/notifications/{notification}', [NotificationIntegrationController::class, 'destroy'])
+            ->name('projects.notifications.destroy');
         Route::get('projects/{project}/issues', [IssueController::class, 'index'])
             ->name('projects.issues.index');
         Route::get('projects/{project}/issues/{issue}', [IssueController::class, 'show'])

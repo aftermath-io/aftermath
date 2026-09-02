@@ -26,6 +26,16 @@
     <section class="mt-8 rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <div class="flex items-center justify-between gap-4">
             <div>
+                <h2 class="font-semibold">Notifications</h2>
+                <p class="mt-1 text-sm text-slate-600">Send this project's exception and issue alerts to Slack or Microsoft Teams.</p>
+            </div>
+            <a href="{{ route('projects.notifications.index', $project) }}" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50">Configure notifications</a>
+        </div>
+    </section>
+
+    <section class="mt-8 rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
+        <div class="flex items-center justify-between gap-4">
+            <div>
                 <h2 class="font-semibold">Traces</h2>
                 <p class="mt-1 text-sm text-slate-600">Inspect request and job timing across the services in this project.</p>
             </div>

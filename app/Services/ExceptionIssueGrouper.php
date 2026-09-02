@@ -14,7 +14,7 @@ final class ExceptionIssueGrouper
     /**
      * @param array<string, mixed> $payload
      */
-    public function group(Project $project, array $payload, CarbonInterface $occurredAt): Issue
+    public function group(Project $project, array $payload, CarbonInterface $occurredAt): GroupedIssue
     {
         $exception = Arr::get($payload, 'exception.values.0', []);
         $exception = is_array($exception) ? $exception : [];
@@ -35,6 +35,7 @@ final class ExceptionIssueGrouper
             ],
         );
 
+        $wasCreated = $issue->wasRecentlyCreated;
         $issue->increment('events_count');
 
         if ($issue->first_seen_at->greaterThan($occurredAt)) {
@@ -49,7 +50,7 @@ final class ExceptionIssueGrouper
             $issue->save();
         }
 
-        return $issue;
+        return new GroupedIssue($issue, $wasCreated);
     }
 
     /**
