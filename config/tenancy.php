@@ -16,9 +16,7 @@ return [
      *
      * Only relevant if you're using the domain or subdomain identification middleware.
      */
-    'central_domains' => [
-        'localhost',
-    ],
+    'central_domains' => array_filter(array_map('trim', explode(',', env('CENTRAL_DOMAINS', 'localhost')))),
 
     /**
      * Tenancy bootstrappers are executed when tenancy is initialized.
