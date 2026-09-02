@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExceptionEventController;
+use App\Http\Controllers\IssueController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\Tenant\TenantImpersonationController;
 use App\Http\Controllers\Tenant\TenantInvitationController;
 use App\Http\Controllers\Tenant\TenantLoginController;
 use App\Http\Controllers\Tenant\TenantPasswordController;
+use App\Http\Controllers\TraceController;
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
@@ -54,6 +56,12 @@ Route::middleware([
         Route::get('/users/invite', [TenantInvitationController::class, 'create'])->name('tenant.users.invite.create');
         Route::post('/users/invite', [TenantInvitationController::class, 'store'])->name('tenant.users.invite.store');
         Route::resource('projects', ProjectController::class);
+        Route::get('projects/{project}/issues', [IssueController::class, 'index'])
+            ->name('projects.issues.index');
+        Route::get('projects/{project}/issues/{issue}', [IssueController::class, 'show'])
+            ->name('projects.issues.show');
+        Route::get('projects/{project}/traces', [TraceController::class, 'index'])
+            ->name('projects.traces.index');
         Route::get('projects/{project}/exceptions/{exception}', [ExceptionEventController::class, 'show'])
             ->name('projects.exceptions.show');
     });

@@ -5,18 +5,14 @@ namespace App\Handler;
 use App\Models\Tenant;
 use App\Models\Tenant\Event;
 use App\Models\Tenant\Project;
+use App\Services\ExceptionIssueGrouper;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 class ExceptionEventHandler
 {
-    /**
-     * Create a new class instance.
-     */
-    public function __construct()
-    {
-        //
-    }
+    public function __construct(private readonly ExceptionIssueGrouper $issueGrouper) {}
 
     /**
      * Handle the exception event.
@@ -31,25 +27,35 @@ class ExceptionEventHandler
 
         tenancy()->initialize($tenant);
 
-        $payload = $this->normalizePayload($message);
-        $name = Arr::get($payload, 'exception.values.0.message') ?: 'Exception';
+        try {
+            $payload = $this->normalizePayload($message);
+            $name = Arr::get($payload, 'exception.values.0.message') ?: 'Exception';
+            $occurredAt = Carbon::parse($message['timestamp'] ?? now());
 
-        Event::create([
-            'type' => $message['type'] ?? 'exception',
-            'name' => $name,
-            'payload' => $payload,
-            'occurred_at' => $message['timestamp'] ?? now(),
-            'environment' => $message['environment'] ?? null,
-            'project_id' => $project->id,
-        ]);
+            DB::transaction(function () use ($project, $message, $payload, $name, $occurredAt): void {
+                $issue = $this->issueGrouper->group($project, $payload, $occurredAt);
 
-        tenancy()->end();
+                Event::create([
+                    'type' => $message['type'] ?? 'exception',
+                    'name' => $name,
+                    'payload' => $payload,
+                    'occurred_at' => $occurredAt,
+                    'environment' => $message['environment'] ?? null,
+                    'project_id' => $project->id,
+                    'issue_id' => $issue->id,
+                    'trace_id' => $message['trace_id'] ?? null,
+                ]);
+            });
+        } finally {
+            tenancy()->end();
+        }
 
         logger()->debug('Exception event handled successfully', [
             'tenant' => $tenant->id,
             'project' => $project->id,
             'name' => $name,
             'occurred_at' => Carbon::parse($message['timestamp']) ?? now(),
+            'trace_id' => $message['trace_id'] ?? null,
         ]);
     }
 
@@ -84,7 +90,7 @@ class ExceptionEventHandler
      */
     private function normalizeException(array $exception): array
     {
-        $frames = Arr::get($exception, 'stacktrace', []);
+        $frames = Arr::get($exception, 'stacktrace.frames', Arr::get($exception, 'stacktrace', []));
         $frames = is_array($frames) ? $frames : [];
 
         return [

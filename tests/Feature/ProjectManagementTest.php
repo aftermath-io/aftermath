@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Tenant\Event;
+use App\Models\Tenant\Issue;
 use App\Models\Tenant\Project;
+use App\Models\Tenant\Trace;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -32,10 +34,44 @@ class ProjectManagementTest extends TestCase
         Schema::create('events', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->uuid('issue_id')->nullable();
+            $table->string('name');
             $table->string('type');
             $table->dateTime('occurred_at');
             $table->string('environment')->nullable();
             $table->json('payload');
+            $table->timestamps();
+        });
+
+        Schema::create('issues', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->string('fingerprint', 64);
+            $table->string('title');
+            $table->string('type');
+            $table->dateTime('first_seen_at');
+            $table->dateTime('last_seen_at');
+            $table->unsignedBigInteger('events_count')->default(0);
+            $table->timestamps();
+        });
+
+        Schema::create('traces', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->dateTime('started_at', 6);
+            $table->timestamps();
+        });
+
+        Schema::create('trace_spans', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('trace_id')->constrained('traces')->cascadeOnDelete();
+            $table->uuid('parent_span_id')->nullable();
+            $table->string('name');
+            $table->string('kind');
+            $table->string('status');
+            $table->dateTime('started_at', 6);
+            $table->dateTime('finished_at', 6)->nullable();
+            $table->json('attributes')->nullable();
             $table->timestamps();
         });
     }
@@ -116,14 +152,25 @@ class ProjectManagementTest extends TestCase
             ->assertSessionHasErrors('description');
     }
 
-    public function test_project_shows_its_exception_and_log_events(): void
+    public function test_project_shows_its_issues_and_log_events(): void
     {
         $user = User::factory()->create();
         $project = Project::factory()->create();
         $otherProject = Project::factory()->create();
 
+        $issue = Issue::query()->create([
+            'project_id' => $project->id,
+            'fingerprint' => str_repeat('a', 64),
+            'title' => 'Exception event',
+            'type' => 'RuntimeException',
+            'first_seen_at' => '2026-08-17 10:00:00',
+            'last_seen_at' => '2026-08-17 10:00:00',
+            'events_count' => 1,
+        ]);
         Event::query()->create([
             'project_id' => $project->id,
+            'issue_id' => $issue->id,
+            'name' => 'Exception event',
             'type' => 'exception',
             'occurred_at' => '2026-08-17 10:00:00',
             'environment' => 'production',
@@ -133,6 +180,7 @@ class ProjectManagementTest extends TestCase
         ]);
         Event::query()->create([
             'project_id' => $project->id,
+            'name' => 'Log event',
             'type' => 'log',
             'occurred_at' => '2026-08-17 11:00:00',
             'environment' => 'local',
@@ -146,6 +194,7 @@ class ProjectManagementTest extends TestCase
         ]);
         Event::query()->create([
             'project_id' => $otherProject->id,
+            'name' => 'Other project event',
             'type' => 'exception',
             'occurred_at' => '2026-08-17 12:00:00',
             'payload' => ['message' => 'Other project event'],
@@ -155,11 +204,50 @@ class ProjectManagementTest extends TestCase
             ->withoutMiddleware($this->tenantMiddleware())
             ->get("http://acme.aftermath.test/projects/{$project->id}")
             ->assertOk()
-            ->assertSee('Exceptions')
+            ->assertSee('Issues')
             ->assertSee('Log stream')
-            ->assertSee('Exception event')
+            ->assertSee('View issues')
             ->assertSee('[2026-08-17 11:00:00] local.ERROR: Log event {"request_id":"abc-123"}')
             ->assertDontSee('Other project event');
+    }
+
+    public function test_project_issues_show_their_exception_events(): void
+    {
+        $user = User::factory()->create();
+        $project = Project::factory()->create();
+        $issue = Issue::query()->create([
+            'project_id' => $project->id,
+            'fingerprint' => str_repeat('b', 64),
+            'title' => 'Database connection failed',
+            'type' => 'PDOException',
+            'first_seen_at' => '2026-08-17 10:00:00',
+            'last_seen_at' => '2026-08-17 11:00:00',
+            'events_count' => 2,
+        ]);
+        $event = Event::query()->create([
+            'project_id' => $project->id,
+            'issue_id' => $issue->id,
+            'name' => 'Database connection failed',
+            'type' => 'exception',
+            'occurred_at' => '2026-08-17 11:00:00',
+            'environment' => 'production',
+            'payload' => ['exception' => ['values' => [['message' => 'Database connection failed']]]],
+        ]);
+
+        $this->actingAs($user)
+            ->withoutMiddleware($this->tenantMiddleware())
+            ->get("http://acme.aftermath.test/projects/{$project->id}/issues")
+            ->assertOk()
+            ->assertSee('Database connection failed')
+            ->assertSee('2 events');
+
+        $this->actingAs($user)
+            ->withoutMiddleware($this->tenantMiddleware())
+            ->get("http://acme.aftermath.test/projects/{$project->id}/issues/{$issue->id}")
+            ->assertOk()
+            ->assertSee('Database connection failed')
+            ->assertSee('2 events')
+            ->assertSee(route('projects.exceptions.show', [$project, $event]));
     }
 
     public function test_project_exception_event_has_a_readable_detail_page(): void
@@ -168,6 +256,7 @@ class ProjectManagementTest extends TestCase
         $project = Project::factory()->create();
         $exception = Event::query()->create([
             'project_id' => $project->id,
+            'name' => 'Database connection failed',
             'type' => 'exception',
             'occurred_at' => '2026-08-17 10:00:00',
             'environment' => 'production',
@@ -207,6 +296,66 @@ class ProjectManagementTest extends TestCase
             ->assertSee('connect')
             ->assertSee('service')
             ->assertSee('No');
+    }
+
+    public function test_project_traces_are_shown_as_a_waterfall(): void
+    {
+        $user = User::factory()->create();
+        $project = Project::factory()->create();
+        $otherProject = Project::factory()->create();
+        $trace = Trace::query()->create([
+            'id' => '018f593f-2f4d-7d0e-9a15-038976f3a471',
+            'project_id' => $project->id,
+            'started_at' => '2026-08-21 10:00:00.000000',
+        ]);
+
+        $trace->spans()->createMany([
+            [
+                'id' => '018f593f-2f4d-7d0e-9a15-038976f3a472',
+                'name' => 'GET /orders',
+                'kind' => 'server',
+                'status' => 'ok',
+                'started_at' => '2026-08-21 10:00:00.000000',
+                'finished_at' => '2026-08-21 10:00:00.450000',
+            ],
+            [
+                'id' => '018f593f-2f4d-7d0e-9a15-038976f3a473',
+                'parent_span_id' => '018f593f-2f4d-7d0e-9a15-038976f3a472',
+                'name' => 'SELECT orders',
+                'kind' => 'client',
+                'status' => 'error',
+                'started_at' => '2026-08-21 10:00:00.050000',
+                'finished_at' => '2026-08-21 10:00:00.383000',
+            ],
+        ]);
+        Trace::query()->create([
+            'id' => '018f593f-2f4d-7d0e-9a15-038976f3a474',
+            'project_id' => $otherProject->id,
+            'started_at' => '2026-08-21 11:00:00.000000',
+        ])->spans()->create([
+            'id' => '018f593f-2f4d-7d0e-9a15-038976f3a475',
+            'name' => 'Other project span',
+            'kind' => 'server',
+            'status' => 'ok',
+            'started_at' => '2026-08-21 11:00:00.000000',
+        ]);
+
+        $this->actingAs($user)
+            ->withoutMiddleware($this->tenantMiddleware())
+            ->get("http://acme.aftermath.test/projects/{$project->id}")
+            ->assertOk()
+            ->assertSee('View traces')
+            ->assertSee(route('projects.traces.index', $project));
+
+        $this->actingAs($user)
+            ->withoutMiddleware($this->tenantMiddleware())
+            ->get("http://acme.aftermath.test/projects/{$project->id}/traces")
+            ->assertOk()
+            ->assertSee('GET /orders')
+            ->assertSee('SELECT orders')
+            ->assertSee('Error')
+            ->assertSee('450.0 ms')
+            ->assertDontSee('Other project span');
     }
 
     /**

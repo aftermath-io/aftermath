@@ -23,28 +23,23 @@
         </p>
     </section>
 
-    <section class="mt-8">
-        <h2 class="text-lg font-semibold">Exceptions</h2>
+    <section class="mt-8 rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
+        <div class="flex items-center justify-between gap-4">
+            <div>
+                <h2 class="font-semibold">Traces</h2>
+                <p class="mt-1 text-sm text-slate-600">Inspect request and job timing across the services in this project.</p>
+            </div>
+            <a href="{{ route('projects.traces.index', $project) }}" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50">View traces</a>
+        </div>
+    </section>
 
-        <div class="mt-4 overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-slate-200">
-            @forelse ($exceptionEvents as $event)
-                <article class="border-b border-slate-200 px-6 py-4 last:border-0">
-                    <a href="{{ route('projects.exceptions.show', [$project, $event]) }}" class="block rounded-md -m-2 p-2 hover:bg-slate-50">
-                        @php($message = data_get($event->payload, 'exception.values.0.message', $event->name))
-                        <div class="flex items-start justify-between gap-4">
-                            <div>
-                                <p class="font-medium">{{ $message }}</p>
-                                <p class="mt-1 text-sm text-slate-600">{{ $event->occurred_at }}</p>
-                                @if ($event->environment)
-                                    <p class="mt-1 text-sm text-slate-600">{{ $event->environment }}</p>
-                                @endif
-                            </div>
-                        </div>
-                    </a>
-                </article>
-            @empty
-                <p class="px-6 py-8 text-sm text-slate-600">No exceptions received yet.</p>
-            @endforelse
+    <section class="mt-8">
+        <div class="flex items-center justify-between gap-4">
+            <div>
+                <h2 class="text-lg font-semibold">Issues</h2>
+                <p class="mt-1 text-sm text-slate-600">Similar exceptions are grouped into a single issue.</p>
+            </div>
+            <a href="{{ route('projects.issues.index', $project) }}" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50">View issues</a>
         </div>
     </section>
 
