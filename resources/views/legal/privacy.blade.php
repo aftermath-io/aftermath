@@ -25,9 +25,6 @@
                     @if (filled(config('legal.country')))
                         {{ config('legal.country') }}<br>
                     @endif
-                    @if (filled(config('legal.email')))
-                        E-Mail: <a href="mailto:{{ config('legal.email') }}" class="text-accent hover:underline">{{ config('legal.email') }}</a>
-                    @endif
                 </address>
             </section>
 
@@ -64,9 +61,9 @@
             <section>
                 <h2 class="text-xl font-semibold">8. Kontakt zum Datenschutz</h2>
                 <p class="mt-3 leading-7 text-slate-600">
-                    Für Fragen zum Datenschutz wenden Sie sich bitte an
+                    Für Fragen zum Datenschutz wenden Sie sich bitte über das
                     @if (filled(config('legal.email')))
-                        <a href="mailto:{{ config('legal.email') }}" class="text-accent hover:underline">{{ config('legal.email') }}</a>.
+                        <a href="{{ route('imprint') }}" class="text-accent hover:underline">Kontaktformular im Impressum</a>.
                     @else
                         die im Impressum genannten Kontaktdaten.
                     @endif

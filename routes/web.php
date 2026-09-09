@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\LegalContactController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\Superadmin\AuthenticatedSessionController;
 use App\Http\Controllers\Superadmin\TenantController;
@@ -13,6 +14,9 @@ foreach (config('tenancy.central_domains') as $domain) {
         });
 
         Route::view('/impressum', 'legal.imprint')->name('imprint');
+        Route::post('/impressum/kontakt', [LegalContactController::class, 'store'])
+            ->middleware('throttle:3,1')
+            ->name('legal-contact.store');
         Route::view('/datenschutz', 'legal.privacy')->name('privacy');
 
         // Route::get('/register', [RegistrationController::class, 'create'])->name('register.create');

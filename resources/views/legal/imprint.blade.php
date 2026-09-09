@@ -38,10 +38,32 @@
                     @if (filled(config('legal.phone')))
                         <div><dt class="inline font-medium text-slate-900">Telefon:</dt> <dd class="inline">{{ config('legal.phone') }}</dd></div>
                     @endif
-                    @if (filled(config('legal.email')))
-                        <div><dt class="inline font-medium text-slate-900">E-Mail:</dt> <dd class="inline"><a href="mailto:{{ config('legal.email') }}" class="text-accent hover:underline">{{ config('legal.email') }}</a></dd></div>
-                    @endif
                 </dl>
+                @if (filled(config('legal.email')))
+                    <form action="{{ route('legal-contact.store') }}" method="POST" class="mt-4 space-y-4">
+                        @csrf
+                        <p class="leading-7 text-slate-600">Senden Sie uns über dieses Formular eine Nachricht.</p>
+
+                        <div class="hidden" aria-hidden="true">
+                            <label for="website">Website</label>
+                            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+                        </div>
+
+                        <x-ui.field label="Name" for="name" error="name">
+                            <input id="name" name="name" type="text" value="{{ old('name') }}" required autocomplete="name" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-accent focus:ring-accent">
+                        </x-ui.field>
+
+                        <x-ui.field label="E-Mail-Adresse" for="email" error="email">
+                            <input id="email" name="email" type="email" value="{{ old('email') }}" required autocomplete="email" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-accent focus:ring-accent">
+                        </x-ui.field>
+
+                        <x-ui.field label="Nachricht" for="message" error="message">
+                            <textarea id="message" name="message" rows="6" required class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-accent focus:ring-accent">{{ old('message') }}</textarea>
+                        </x-ui.field>
+
+                        <x-ui.button type="submit">Nachricht senden</x-ui.button>
+                    </form>
+                @endif
             </section>
 
             @if (filled(config('legal.register_court')) || filled(config('legal.register_number')))

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Mail\LegalContactMessage;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class LegalPagesTest extends TestCase
@@ -36,8 +38,46 @@ class LegalPagesTest extends TestCase
             ->assertSee('Impressum')
             ->assertSee('Angaben gemäß § 5 DDG')
             ->assertSee('Aftermath GmbH')
-            ->assertSee('privacy@example.test')
+            ->assertSee('Nachricht senden')
+            ->assertSee(route('legal-contact.store'), false)
+            ->assertDontSee('privacy@example.test')
+            ->assertDontSee('mailto:', false)
             ->assertSee(route('privacy'), false);
+    }
+
+    public function test_contact_form_sends_to_the_configured_legal_recipient(): void
+    {
+        Mail::fake();
+
+        $response = $this->post('http://localhost/impressum/kontakt', [
+            'name' => 'Erika Mustermann',
+            'email' => 'erika@example.test',
+            'message' => 'Bitte kontaktieren Sie mich.',
+        ]);
+
+        $response->assertRedirect(route('imprint'));
+
+        Mail::assertSent(LegalContactMessage::class, function (LegalContactMessage $mail): bool {
+            return $mail->hasTo('privacy@example.test')
+                && $mail->name === 'Erika Mustermann'
+                && $mail->email === 'erika@example.test'
+                && $mail->message === 'Bitte kontaktieren Sie mich.';
+        });
+    }
+
+    public function test_contact_form_honeypot_does_not_send_an_email(): void
+    {
+        Mail::fake();
+
+        $response = $this->post('http://localhost/impressum/kontakt', [
+            'name' => 'Spam Bot',
+            'email' => 'spam@example.test',
+            'message' => 'Spam',
+            'website' => 'https://example.test',
+        ]);
+
+        $response->assertSessionHasErrors('website');
+        Mail::assertNotSent(LegalContactMessage::class);
     }
 
     public function test_privacy_policy_is_available_on_a_central_domain(): void
@@ -52,6 +92,8 @@ class LegalPagesTest extends TestCase
             ->assertSee('Verantwortlicher')
             ->assertSee('Server-Logfiles')
             ->assertSee('Ihre Rechte')
+            ->assertDontSee('privacy@example.test')
+            ->assertDontSee('mailto:', false)
             ->assertSee(route('imprint'), false);
     }
 }
