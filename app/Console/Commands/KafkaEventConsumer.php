@@ -22,17 +22,47 @@ class KafkaEventConsumer extends Command
      */
     public function handle()
     {
-        $consumer = Kafka::consumer([config('kafka.topic_events')], brokers: config('kafka.brokers'))
+        $options = [
+            'security.protocol' => config('kafka.securityProtocol', 'PLAINTEXT'),
+        ];
+
+        if (config('kafka.securityProtocol') === 'SASL_SSL') {
+            $options = array_merge($options, [
+                'sasl.mechanisms' => config('kafka.sasl.mechanisms'),
+                'sasl.username' => config('kafka.sasl.username'),
+                'sasl.password' => config('kafka.sasl.password'),
+            ]);
+        }
+
+        $consumer = Kafka::consumer(
+            [config('kafka.topic_events')],
+            brokers: config('kafka.brokers'),
+        )
+            ->withConsumerGroupId(
+                config('kafka.consumer_group_id', 'group')
+            )
+            ->withConfigOptions($options)
             ->withHandler(function ($message) {
                 if (config('app.debug')) {
-                    $this->info('Received message: ' . $message->getKey() . ' ' . $message->getBody());
+                    $this->info(
+                        'Received message: '
+                        . $message->getKey()
+                        . ' '
+                        . $message->getBody()
+                    );
                 }
 
-                $this->processIncomingEvent->handle($message->getKey(), json_decode($message->getBody(), true));
+                $this->processIncomingEvent->handle(
+                    $message->getKey(),
+                    json_decode($message->getBody(), true),
+                );
             })
             ->build();
 
-        $this->info('Listening for messages on topic: ' . config('kafka.topic_events'));
+        $this->info(
+            'Listening for messages on topic: '
+            . config('kafka.topic_events')
+        );
 
         $consumer->consume();
     }
