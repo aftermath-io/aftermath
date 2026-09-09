@@ -12,6 +12,9 @@ foreach (config('tenancy.central_domains') as $domain) {
             return view('welcome');
         });
 
+        Route::view('/impressum', 'legal.imprint')->name('imprint');
+        Route::view('/datenschutz', 'legal.privacy')->name('privacy');
+
         // Route::get('/register', [RegistrationController::class, 'create'])->name('register.create');
         // Route::post('/register', [RegistrationController::class, 'store'])->name('register.store');
         Route::view('/docs', 'docs.index')->name('docs.index');

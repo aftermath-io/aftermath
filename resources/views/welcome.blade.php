@@ -35,5 +35,7 @@
                 <p class="mt-2 text-sm leading-6 text-slate-600">Focus on the information needed to fix the issue.</p>
             </x-ui.card>
         </div>
+
+        <x-legal-footer />
     </main>
 @endsection
