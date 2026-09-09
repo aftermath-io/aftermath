@@ -40,6 +40,7 @@ class LegalPagesTest extends TestCase
             ->assertSee('Aftermath GmbH')
             ->assertSee('Nachricht senden')
             ->assertSee(route('legal-contact.store'), false)
+            ->assertSee('privacy [at] example [dot] test')
             ->assertDontSee('privacy@example.test')
             ->assertDontSee('mailto:', false)
             ->assertSee(route('privacy'), false);

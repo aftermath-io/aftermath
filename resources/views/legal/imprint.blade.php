@@ -38,6 +38,9 @@
                     @if (filled(config('legal.phone')))
                         <div><dt class="inline font-medium text-slate-900">Telefon:</dt> <dd class="inline">{{ config('legal.phone') }}</dd></div>
                     @endif
+                    @if (filled(config('legal.email')))
+                        <div><dt class="inline font-medium text-slate-900">E-Mail:</dt> <dd class="inline">{{ str_replace(['@', '.'], [' [at] ', ' [dot] '], config('legal.email')) }}</dd></div>
+                    @endif
                 </dl>
                 @if (filled(config('legal.email')))
                     <form action="{{ route('legal-contact.store') }}" method="POST" class="mt-4 space-y-4">
