@@ -31,6 +31,8 @@ class KafkaTraceConsumer extends Command
                 'sasl.mechanisms' => config('kafka.sasl.mechanisms'),
                 'sasl.username' => config('kafka.sasl.username'),
                 'sasl.password' => config('kafka.sasl.password'),
+                'metadata.max.age.ms' => '180000',
+                'socket.keepalive.enable' => 'true',
             ]);
         }
 
@@ -38,34 +40,15 @@ class KafkaTraceConsumer extends Command
             [config('kafka.topic_traces')],
             brokers: config('kafka.brokers'),
         )
-            ->withConsumerGroupId(
-                config('kafka.consumer_group_id', 'group')
-            )
-            ->withConfigOptions($options)
+            ->withOptions($options)
             ->withHandler(function ($message) {
                 if (config('app.debug')) {
-                    $this->info(
-                        'Received message: '
-                        . $message->getKey()
-                        . ' '
-                        . $message->getBody()
-                    );
-                }
-
-                $body = json_decode($message->getBody(), true);
-
-                if (! is_array($body)) {
-                    logger()->warning('Invalid trace message body received', [
-                        'dsn' => $message->getKey(),
-                        'body' => $message->getBody(),
-                    ]);
-
-                    return;
+                    $this->info('Received message: ' . $message->getKey() . ' ' . (is_array($message->getBody()) ? json_encode($message->getBody()) : $message->getBody()));
                 }
 
                 $this->processIncomingTrace->handle(
                     $message->getKey(),
-                    $body,
+                    is_array($message->getBody()) ? $message->getBody() : json_decode($message->getBody(), true),
                 );
             })
             ->build();

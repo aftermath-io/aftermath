@@ -31,6 +31,8 @@ class KafkaEventConsumer extends Command
                 'sasl.mechanisms' => config('kafka.sasl.mechanisms'),
                 'sasl.username' => config('kafka.sasl.username'),
                 'sasl.password' => config('kafka.sasl.password'),
+                'metadata.max.age.ms' => '180000',
+                'socket.keepalive.enable' => 'true',
             ]);
         }
 
@@ -38,23 +40,15 @@ class KafkaEventConsumer extends Command
             [config('kafka.topic_events')],
             brokers: config('kafka.brokers'),
         )
-            ->withConsumerGroupId(
-                config('kafka.consumer_group_id', 'group')
-            )
-            ->withConfigOptions($options)
+            ->withOptions($options)
             ->withHandler(function ($message) {
-                if (config('app.debug')) {
-                    $this->info(
-                        'Received message: '
-                        . $message->getKey()
-                        . ' '
-                        . $message->getBody()
-                    );
-                }
+                // if (config('app.debug')) {
+                    $this->info('Received message: ' . $message->getKey() . ' ' . (is_array($message->getBody()) ? json_encode($message->getBody()) : $message->getBody()));
+                // }
 
                 $this->processIncomingEvent->handle(
                     $message->getKey(),
-                    json_decode($message->getBody(), true),
+                    is_array($message->getBody()) ? $message->getBody() : json_decode($message->getBody(), true),
                 );
             })
             ->build();
