@@ -33,6 +33,7 @@ class ProjectManagementTest extends TestCase
 
         Schema::create('events', function (Blueprint $table) {
             $table->uuid('id')->primary();
+            $table->uuid('trace_id')->nullable();
             $table->foreignUuid('project_id')->constrained('projects')->cascadeOnDelete();
             $table->uuid('issue_id')->nullable();
             $table->string('name');
@@ -358,6 +359,27 @@ class ProjectManagementTest extends TestCase
             ->assertSee('Error')
             ->assertSee('450.0 ms')
             ->assertDontSee('Other project span');
+    }
+
+    public function test_exception_events_retain_trace_ids_before_the_trace_exists(): void
+    {
+        $project = Project::factory()->create();
+        $traceId = '018f593f-2f4d-7d0e-9a15-038976f3a476';
+
+        $event = Event::query()->create([
+            'trace_id' => $traceId,
+            'project_id' => $project->id,
+            'type' => 'exception',
+            'name' => 'Database connection failed',
+            'occurred_at' => '2026-08-21 10:00:00',
+            'payload' => [],
+        ]);
+
+        $this->assertDatabaseHas('events', [
+            'id' => $event->id,
+            'trace_id' => $traceId,
+        ]);
+        $this->assertNull($event->trace);
     }
 
     /**
