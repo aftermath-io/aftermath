@@ -26,6 +26,18 @@ class IssueController extends Controller
 
         return view('tenant.issue.show', [
             'project' => $project,
+            'issue' => $issue->load([
+                'latestEvent.trace.spans' => fn ($query) => $query->orderBy('started_at'),
+            ]),
+        ]);
+    }
+
+    public function events(Project $project, Issue $issue): View
+    {
+        abort_unless($issue->project_id === $project->id, 404);
+
+        return view('tenant.issue.events', [
+            'project' => $project,
             'issue' => $issue,
             'events' => $issue->events()
                 ->latest('occurred_at')

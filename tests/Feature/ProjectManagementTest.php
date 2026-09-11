@@ -115,7 +115,8 @@ class ProjectManagementTest extends TestCase
             ->assertSee('A description')
             ->assertSee($createdProject->dsn)
             ->assertSee('Need help with the setup?')
-            ->assertSee('Configure notifications')
+            ->assertSee('Notifications')
+            ->assertDontSee('Configure notifications')
             ->assertSee(route('projects.notifications.index', $createdProject))
             ->assertSee(route('docs.index'));
 
@@ -160,6 +161,7 @@ class ProjectManagementTest extends TestCase
         $user = User::factory()->create();
         $project = Project::factory()->create();
         $otherProject = Project::factory()->create();
+        $emptyProject = Project::factory()->create();
 
         $issue = Issue::query()->create([
             'project_id' => $project->id,
@@ -177,9 +179,14 @@ class ProjectManagementTest extends TestCase
             'type' => 'exception',
             'occurred_at' => '2026-08-17 10:00:00',
             'environment' => 'production',
-            'payload' => [
-                'exception' => ['values' => [['message' => 'Exception event']]],
-            ],
+            'payload' => ['exception' => ['values' => [[
+                'message' => 'Exception event',
+                'stacktrace' => [[
+                    'file' => '/var/www/app/Exception.php',
+                    'line' => 42,
+                    'in_app' => true,
+                ]],
+            ]]]],
         ]);
         Event::query()->create([
             'project_id' => $project->id,
@@ -208,10 +215,24 @@ class ProjectManagementTest extends TestCase
             ->get("http://acme.aftermath.test/projects/{$project->id}")
             ->assertOk()
             ->assertSee('Issues')
+            ->assertSee('Exception event')
+            ->assertSee('/var/www/app/Exception.php:42')
             ->assertSee('Log stream')
             ->assertSee('View issues')
+            ->assertSee('Notifications')
+            ->assertSee('Tracing')
+            ->assertSee(route('projects.traces.index', $project))
+            ->assertDontSee('View traces')
+            ->assertDontSee('Configure notifications')
             ->assertSee('[2026-08-17 11:00:00] local.ERROR: Log event {"request_id":"abc-123"}')
             ->assertDontSee('Other project event');
+
+        $this->actingAs($user)
+            ->withoutMiddleware($this->tenantMiddleware())
+            ->get("http://acme.aftermath.test/projects/{$emptyProject->id}")
+            ->assertOk()
+            ->assertSee('Data source name')
+            ->assertSee($emptyProject->dsn);
     }
 
     public function test_project_issues_show_their_exception_events(): void
@@ -228,13 +249,49 @@ class ProjectManagementTest extends TestCase
             'events_count' => 2,
         ]);
         $event = Event::query()->create([
+            'trace_id' => '018f593f-2f4d-7d0e-9a15-038976f3a476',
             'project_id' => $project->id,
             'issue_id' => $issue->id,
             'name' => 'Database connection failed',
             'type' => 'exception',
             'occurred_at' => '2026-08-17 11:00:00',
             'environment' => 'production',
-            'payload' => ['exception' => ['values' => [['message' => 'Database connection failed']]]],
+            'payload' => ['exception' => ['values' => [[
+                'message' => 'Database connection failed',
+                'stacktrace' => [[
+                    'module' => 'App\\Services\\Database',
+                    'function' => 'connect',
+                    'file' => '/var/www/app/Database.php',
+                    'line' => 42,
+                    'in_app' => true,
+                ]],
+            ]]]],
+        ]);
+        $trace = Trace::query()->create([
+            'id' => '018f593f-2f4d-7d0e-9a15-038976f3a476',
+            'project_id' => $project->id,
+            'started_at' => '2026-08-17 10:59:59.000000',
+        ]);
+        $trace->spans()->createMany([
+            [
+                'id' => '018f593f-2f4d-7d0e-9a15-038976f3a477',
+                'name' => 'GET /orders',
+                'kind' => 'server',
+                'status' => 'ok',
+                'started_at' => '2026-08-17 10:59:59.000000',
+                'finished_at' => '2026-08-17 11:00:00.100000',
+                'attributes' => ['http.request.method' => 'GET'],
+            ],
+            [
+                'id' => '018f593f-2f4d-7d0e-9a15-038976f3a478',
+                'parent_span_id' => '018f593f-2f4d-7d0e-9a15-038976f3a477',
+                'name' => 'SELECT orders',
+                'kind' => 'client',
+                'status' => 'error',
+                'started_at' => '2026-08-17 10:59:59.050000',
+                'finished_at' => '2026-08-17 11:00:00.090000',
+                'attributes' => ['db.system' => 'mysql'],
+            ],
         ]);
 
         $this->actingAs($user)
@@ -250,6 +307,22 @@ class ProjectManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Database connection failed')
             ->assertSee('2 events')
+            ->assertSee('/var/www/app/Database.php')
+            ->assertSee('App\\Services\\Database')
+            ->assertSee('connect')
+            ->assertSee('Breadcrumbs')
+            ->assertSee('GET /orders')
+            ->assertSee('SELECT orders')
+            ->assertSee('http.request.method')
+            ->assertSee('db.system')
+            ->assertSee('bg-red-100')
+            ->assertSee(route('projects.issues.events.index', [$project, $issue]));
+
+        $this->actingAs($user)
+            ->withoutMiddleware($this->tenantMiddleware())
+            ->get("http://acme.aftermath.test/projects/{$project->id}/issues/{$issue->id}/events")
+            ->assertOk()
+            ->assertSee('Exception events')
             ->assertSee(route('projects.exceptions.show', [$project, $event]));
     }
 
@@ -258,6 +331,7 @@ class ProjectManagementTest extends TestCase
         $user = User::factory()->create();
         $project = Project::factory()->create();
         $exception = Event::query()->create([
+            'trace_id' => '018f593f-2f4d-7d0e-9a15-038976f3a479',
             'project_id' => $project->id,
             'name' => 'Database connection failed',
             'type' => 'exception',
@@ -287,6 +361,20 @@ class ProjectManagementTest extends TestCase
                 ],
             ],
         ]);
+        $trace = Trace::query()->create([
+            'id' => '018f593f-2f4d-7d0e-9a15-038976f3a479',
+            'project_id' => $project->id,
+            'started_at' => '2026-08-17 10:00:00.000000',
+        ]);
+        $trace->spans()->create([
+            'id' => '018f593f-2f4d-7d0e-9a15-038976f3a480',
+            'name' => 'Handle request',
+            'kind' => 'server',
+            'status' => 'error',
+            'started_at' => '2026-08-17 10:00:00.000000',
+            'finished_at' => '2026-08-17 10:00:00.100000',
+            'attributes' => ['http.request.method' => 'GET'],
+        ]);
 
         $this->actingAs($user)
             ->withoutMiddleware($this->tenantMiddleware())
@@ -298,7 +386,11 @@ class ProjectManagementTest extends TestCase
             ->assertSee('App\\Services\\Database')
             ->assertSee('connect')
             ->assertSee('service')
-            ->assertSee('No');
+            ->assertSee('No')
+            ->assertSee('Breadcrumbs')
+            ->assertSee('Handle request')
+            ->assertSee('http.request.method')
+            ->assertSee('bg-red-100');
     }
 
     public function test_project_traces_are_shown_as_a_waterfall(): void
@@ -347,7 +439,7 @@ class ProjectManagementTest extends TestCase
             ->withoutMiddleware($this->tenantMiddleware())
             ->get("http://acme.aftermath.test/projects/{$project->id}")
             ->assertOk()
-            ->assertSee('View traces')
+            ->assertSee('Tracing')
             ->assertSee(route('projects.traces.index', $project));
 
         $this->actingAs($user)

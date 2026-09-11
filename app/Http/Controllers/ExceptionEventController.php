@@ -20,7 +20,9 @@ class ExceptionEventController extends Controller
         );
 
         return view('tenant.exception.show', [
-            'event' => $exception,
+            'event' => $exception->load([
+                'trace.spans' => fn ($query) => $query->orderBy('started_at'),
+            ]),
             'project' => $project,
         ]);
     }

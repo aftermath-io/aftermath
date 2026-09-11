@@ -3,8 +3,8 @@
 @section('content')
     @php
         $exception = data_get($event->payload, 'exception.values.0', []);
-        $trace = data_get($exception, 'stacktrace', []);
-        $frame = collect($trace)->firstWhere('in_app', true) ?? collect($trace)->first();
+        $stacktrace = data_get($exception, 'stacktrace.frames', data_get($exception, 'stacktrace', []));
+        $frame = collect($stacktrace)->firstWhere('in_app', true) ?? collect($stacktrace)->first();
         $file = data_get($frame, 'file');
         $line = data_get($frame, 'line');
         $type = data_get($exception, 'type');
@@ -12,6 +12,7 @@
         $handled = data_get($exception, 'handled');
         $message = data_get($exception, 'message', $event->name);
         $metadata = data_get($event->payload, 'metadata', []);
+        $trace = $event->trace;
     @endphp
 
     <a href="{{ route('projects.show', $project) }}" class="inline-flex rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
@@ -52,37 +53,11 @@
         </dl>
     </section>
 
-    <section class="mt-8">
-        <h2 class="text-lg font-semibold">Stack trace</h2>
+    <x-stack-trace :stacktrace="$stacktrace" class="mt-8" />
 
-        <div class="mt-4 overflow-hidden rounded-lg bg-slate-950 shadow-sm">
-            @if (is_array($trace))
-                <ol class="divide-y divide-slate-800">
-                    @forelse ($trace as $index => $frame)
-                        <li class="grid gap-2 px-5 py-4 text-sm md:grid-cols-[3rem_1fr]">
-                            <span class="font-mono text-slate-500">#{{ $index }}</span>
-                            <div class="min-w-0">
-                                @if (is_array($frame))
-                                    <p class="break-all font-mono text-slate-100">{{ data_get($frame, 'module') }}{{ data_get($frame, 'function') ? '::'.data_get($frame, 'function') : '' }}</p>
-                                    @if (data_get($frame, 'file'))
-                                        <p class="mt-1 break-all font-mono text-xs text-slate-400">{{ data_get($frame, 'file') }}@if(data_get($frame, 'line')):{{ data_get($frame, 'line') }}@endif</p>
-                                    @endif
-                                @else
-                                    <p class="whitespace-pre-wrap break-all font-mono text-slate-100">{{ $frame }}</p>
-                                @endif
-                            </div>
-                        </li>
-                    @empty
-                        <li class="px-5 py-4 text-sm text-slate-400">No stack trace was provided.</li>
-                    @endforelse
-                </ol>
-            @elseif ($trace)
-                <pre class="overflow-x-auto p-5 text-sm leading-6 text-slate-100"><code>{{ $trace }}</code></pre>
-            @else
-                <p class="px-5 py-4 text-sm text-slate-400">No stack trace was provided.</p>
-            @endif
-        </div>
-    </section>
+    @if ($trace)
+        <x-trace-breadcrumbs :trace="$trace" class="mt-8" />
+    @endif
 
     @if ($mechanism || $metadata)
         <section class="mt-8">

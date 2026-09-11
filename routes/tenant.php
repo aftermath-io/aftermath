@@ -69,6 +69,8 @@ Route::middleware([
             ->name('projects.notifications.destroy');
         Route::get('projects/{project}/issues', [IssueController::class, 'index'])
             ->name('projects.issues.index');
+        Route::get('projects/{project}/issues/{issue}/events', [IssueController::class, 'events'])
+            ->name('projects.issues.events.index');
         Route::get('projects/{project}/issues/{issue}', [IssueController::class, 'show'])
             ->name('projects.issues.show');
         Route::get('projects/{project}/traces', [TraceController::class, 'index'])

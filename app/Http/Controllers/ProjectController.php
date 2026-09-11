@@ -41,6 +41,12 @@ class ProjectController extends Controller
     {
         return view('tenant.project.show', [
             'project' => $project,
+            'hasEvents' => $project->events()->exists(),
+            'issues' => $project->issues()
+                ->with('latestEvent')
+                ->latest('last_seen_at')
+                ->limit(10)
+                ->get(),
             'logEvents' => $project->events()
                 ->where('type', EventType::Log->value)
                 ->latest('occurred_at')
